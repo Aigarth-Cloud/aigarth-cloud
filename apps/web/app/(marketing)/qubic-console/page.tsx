@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
+  ChartCandlestick,
   Check,
   Cpu,
   ExternalLink,
@@ -10,6 +11,7 @@ import {
   Lock,
   ShieldCheck,
   Terminal,
+  TrendingUp,
   Wallet,
 } from "lucide-react";
 import { Badge, Button } from "@aigarth/ui";
@@ -35,7 +37,7 @@ export const metadata: Metadata = {
 };
 
 const REPO = "https://github.com/Aigarth-Cloud/qubic-compute-console";
-const RELEASE = `${REPO}/releases/tag/v1.0.0`;
+const RELEASE = `${REPO}/releases/tag/v1.1.0`;
 
 const STEPS = [
   {
@@ -68,6 +70,7 @@ const GUARANTEES = [
   "A miner is shown as running only when the pool has seen it, not because a container is up.",
   "A changed SSH host key aborts the connection instead of trusting a new machine.",
   "Revenue is labelled as an estimate, never as a payout.",
+  "The BPP9000 panel is simulated. The console holds no exchange key and no order placement code.",
 ];
 
 const FAQ = [
@@ -81,7 +84,7 @@ const FAQ = [
   },
   {
     q: "What does it cost?",
-    a: "The console is free and open source. You pay Clore for the machine, at the rate Clore quotes. On the live listing that ranges from about $0.45 a day for a basic box to $75 a day for a multi-GPU rig.",
+    a: "The console is free and open source. You pay Clore for the machine, at the rate Clore quotes. On the live listing that ranges from about $1 a day for a basic box to $100 a day for a multi-GPU rig.",
   },
   {
     q: "Can it lose money?",
@@ -95,6 +98,10 @@ const FAQ = [
     q: "Who runs this?",
     a: "You do. Aigarth Cloud publishes the code. Nothing about your account passes through us, because nothing about your account touches a server we run.",
   },
+  {
+    q: "Does it trade for me?",
+    a: "No. The BPP9000 panel is a simulation running on your own machine. You watch the call and see what the rule would have done, with no order to approve and nothing at risk.",
+  },
 ];
 
 export default function QubicConsolePage() {
@@ -103,6 +110,7 @@ export default function QubicConsolePage() {
       <Hero />
       <WhatItIs />
       <TheConsole />
+      <Bpp9000 />
       <HowItWorks />
       <TheMoney />
       <YourKeys />
@@ -179,8 +187,8 @@ function Hero() {
               <Image
                 src="/console/marketplace.png"
                 alt="The Qubic Compute Console showing the live Clore.ai marketplace, with GPU machines, their specifications and their daily prices."
-                width={1800}
-                height={915}
+                width={1920}
+                height={1080}
                 className="w-full"
                 priority
               />
@@ -269,9 +277,9 @@ function TheConsole() {
   const shots = [
     {
       src: "/console/setup.png",
-      alt: "The console's setup wizard, asking for a Clore access token and a Qubic payout wallet.",
+      alt: "The console's setup wizard, showing the five steps from Clore access to launch centre, and the three details it asks for.",
       title: "Two details and you are set",
-      body: "A Clore API token and your public Qubic wallet address. The token is checked against Clore before it is saved, so a typo is reported straight away.",
+      body: "A Clore API token, your public Qubic wallet address and how your workers start. The token is checked against Clore before it is saved, so a typo is reported straight away. No machine is rented and no money is spent while you are in the wizard.",
     },
     {
       src: "/console/workers.png",
@@ -323,8 +331,8 @@ function TheConsole() {
                   <Image
                     src={shot.src}
                     alt={shot.alt}
-                    width={1800}
-                    height={915}
+                    width={1920}
+                    height={1080}
                     className="w-full"
                   />
                 </div>
@@ -342,6 +350,84 @@ function TheConsole() {
               </div>
             </div>
           ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Bpp9000() {
+  const panels = [
+    {
+      icon: TrendingUp,
+      title: "QUBIC market depth",
+      body: "The live spot order books on MEXC, Gate, LBank and SafeTrade, with the cumulative depth around the reference price and both sides broken into quarter-percent bands. A coverage table says which venue answered and which did not, so a dead feed does not look like a thin market.",
+    },
+    {
+      icon: ChartCandlestick,
+      title: "The BTC research account",
+      body: "A simulated account that watches the Qubic BPP9000 forward call. It records what it saw before each forecast interval and simulates the trade, so you can see what the rule would have done. Prices come from Binance's public feed.",
+    },
+  ];
+
+  return (
+    <section className="border-b border-border py-20 md:py-28">
+      <div className="container-wide">
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+          <div>
+            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary">
+              BPP9000 trading
+            </div>
+            <h2 className="mt-3 text-balance font-display text-4xl font-medium tracking-tight md:text-5xl">
+              See the QUBIC order book and the BPP9000 call
+            </h2>
+            <p className="mt-5 text-pretty text-lg leading-relaxed text-muted-foreground">
+              The console ships with a BPP9000 panel, so you can watch the
+              campaign from the same screen you rent the compute for.
+            </p>
+
+            <div className="mt-8 space-y-4">
+              {panels.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="flex gap-4 rounded-2xl border border-border bg-card p-6"
+                  >
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-base font-medium tracking-tight text-foreground">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                        {item.body}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
+              <Image
+                src="/console/bpp9000.png"
+                alt="The console's BPP9000 Trading page, showing the QUBIC market depth: the reference mid price, the bid and ask depth within two percent, and the cumulative depth curve."
+                width={1920}
+                height={1080}
+                className="w-full"
+              />
+            </div>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+              The QUBIC market depth view, read live from the exchanges. Set a
+              target price and the console works out how much visible sell
+              liquidity would have to be bought to reach it, and what that
+              would cost.
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -424,8 +510,8 @@ function TheMoney() {
               </div>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 The rate Clore quotes for the machine you picked, shown before
-                you approve it. On the live listing that runs from about $0.45 a
-                day for a basic box to $75 a day for a multi-GPU rig. You pay
+                you approve it. On the live listing that runs from about $1 a
+                day for a basic box to $100 a day for a multi-GPU rig. You pay
                 Clore directly.
               </p>
             </div>
@@ -692,7 +778,7 @@ function FinalCta() {
             </a>
             <a href={RELEASE} target="_blank" rel="noreferrer">
               <Button size="lg" variant="outline" className="gap-1.5">
-                v1.0.0 release
+                v1.1.0 release
                 <ExternalLink className="h-4 w-4" />
               </Button>
             </a>
