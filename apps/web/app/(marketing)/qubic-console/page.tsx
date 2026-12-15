@@ -70,7 +70,7 @@ const GUARANTEES = [
   "A miner is shown as running only when the pool has seen it, not because a container is up.",
   "A changed SSH host key aborts the connection instead of trusting a new machine.",
   "Revenue is labelled as an estimate, never as a payout.",
-  "The BPP9000 panel is simulated. The console holds no exchange key and no order placement code.",
+  "Core Basic shows BPP9000 calls and accuracy. It holds no exchange key and cannot place an order.",
 ];
 
 const FAQ = [
@@ -100,7 +100,7 @@ const FAQ = [
   },
   {
     q: "Does it trade for me?",
-    a: "No. The BPP9000 panel is a simulation running on your own machine. You watch the call and see what the rule would have done, with no order to approve and nothing at risk.",
+    a: "No. Core Basic shows Maria's hourly BTC calls, scored accuracy, and the matching candle chart on your own machine. It cannot place a real order.",
   },
 ];
 
@@ -359,19 +359,24 @@ function TheConsole() {
 function Bpp9000() {
   const panels = [
     {
-      icon: TrendingUp,
-      title: "QUBIC market depth",
-      body: "The live spot order books on MEXC, Gate, LBank and SafeTrade, with the cumulative depth around the reference price and both sides broken into quarter-percent bands. A coverage table says which venue answered and which did not, so a dead feed does not look like a thin market.",
+      icon: ChartCandlestick,
+      title: "One sealed BTC call each hour",
+      body: "See Maria's UP or DOWN call beside the live BTC candle. The current hour has a gold frame, and settled calls are marked as hits or misses on the chart.",
     },
     {
-      icon: ChartCandlestick,
-      title: "The BTC research account",
-      body: "A simulated account that watches the Qubic BPP9000 forward call. It records what it saw before each forecast interval and simulates the trade, so you can see what the rule would have done. Prices come from Binance's public feed.",
+      icon: TrendingUp,
+      title: "Accuracy you can inspect",
+      body: "Follow the scored epoch hit rate and recent sealed calls. A separate Qubic Report call and an always-UP baseline add context without being counted as another Maria vote.",
+    },
+    {
+      icon: TrendingUp,
+      title: "QUBIC market depth",
+      body: "Switch tabs to see live QUBIC order-book depth from MEXC, Gate, LBank and SafeTrade, with venue coverage and a target-price estimate.",
     },
   ];
 
   return (
-    <section className="border-b border-border py-20 md:py-28">
+    <section id="bpp9000" className="border-b border-border py-20 md:py-28">
       <div className="container-wide">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
           <div>
@@ -379,11 +384,11 @@ function Bpp9000() {
               BPP9000 trading
             </div>
             <h2 className="mt-3 text-balance font-display text-4xl font-medium tracking-tight md:text-5xl">
-              See the QUBIC order book and the BPP9000 call
+              See the call on the candle
             </h2>
             <p className="mt-5 text-pretty text-lg leading-relaxed text-muted-foreground">
-              The console ships with a BPP9000 panel, so you can watch the
-              campaign from the same screen you rent the compute for.
+              Follow Maria's hourly BTC prediction, see what the price did,
+              and check the scored record from your own console.
             </p>
 
             <div className="mt-8 space-y-4">
@@ -414,18 +419,17 @@ function Bpp9000() {
           <div>
             <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
               <Image
-                src="/console/bpp9000.png"
-                alt="The console's BPP9000 Trading page, showing the QUBIC market depth: the reference mid price, the bid and ask depth within two percent, and the cumulative depth curve."
+                src="/console/bpp9000-maria.png"
+                alt="The Core Basic BPP9000 page showing an example DOWN call, scored accuracy, and a BTC hourly candlestick chart with the active candle highlighted and past calls marked hit or miss."
                 width={1920}
-                height={1080}
+                height={1400}
                 className="w-full"
               />
             </div>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              The QUBIC market depth view, read live from the exchanges. Set a
-              target price and the console works out how much visible sell
-              liquidity would have to be bought to reach it, and what that
-              would cost.
+              Maria's live call sits above the BTC hourly chart. The gold frame
+              marks the active hour; colored labels show how earlier calls
+              scored. Core Basic is read-only for real trades.
             </p>
           </div>
         </div>
