@@ -192,8 +192,8 @@ function Hero() {
             <div className="absolute inset-0 rounded-3xl bg-primary/10 blur-3xl dark:bg-primary/20" />
             <div className="relative overflow-hidden rounded-2xl border border-border bg-card/80 shadow-2xl backdrop-blur">
               <Image
-                src="/console/marketplace.png"
-                alt="The Qubic Compute Console showing the live Clore.ai marketplace, with GPU machines, their specifications and their daily prices."
+                src="/console/core-basic-wallet.png"
+                alt="The original Core Basic dashboard showing a public Jetski mining wallet, its epoch estimate, counted solutions, and miner activity."
                 width={1920}
                 height={1080}
                 className="w-full"
@@ -201,8 +201,8 @@ function Hero() {
               />
               <div className="border-t border-border px-5 py-4">
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  The live Clore listing, inside the console. The price shown is
-                  the price the console will ask Clore to charge.
+                  Core Basic Online reads public pool activity for miners you
+                  already run, using only their payout wallet.
                 </p>
               </div>
             </div>
