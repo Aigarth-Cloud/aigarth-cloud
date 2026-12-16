@@ -334,6 +334,21 @@ services:
   # dashboard; the project-tracker app (apps/dashboard) lives at its own
   # path prefix and is wired up by a follow-up Traefik router when ready.
   # ----------------------------------------------------------------------
+  hosted-core:
+    image: aigarth/core-hosted:latest
+    container_name: aigarth-hosted-core
+    <<: *app-base
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.aigarth-hosted-core.rule=Host(`console.aigarth.cloud`)
+      - traefik.http.routers.aigarth-hosted-core.entrypoints=websecure
+      - traefik.http.routers.aigarth-hosted-core.tls.certresolver=letsencrypt
+      - traefik.http.services.aigarth-hosted-core.loadbalancer.server.port=3000
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
   web:
     image: aigarth/web:latest
     container_name: aigarth-web

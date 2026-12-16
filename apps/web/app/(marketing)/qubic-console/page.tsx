@@ -38,6 +38,7 @@ export const metadata: Metadata = {
 
 const REPO = "https://github.com/Aigarth-Cloud/qubic-compute-console";
 const RELEASE = `${REPO}/releases/tag/v1.1.0`;
+const HOSTED = "https://console.aigarth.cloud";
 
 const STEPS = [
   {
@@ -92,15 +93,19 @@ const FAQ = [
   },
   {
     q: "Where does my Clore token go?",
-    a: "Into a file on your own machine, encrypted with AES-256-GCM. The key sits in a separate file next to it. The token is never sent back to the browser: the setup page shows the first and last four characters and nothing else.",
+    a: "In the local app, it is encrypted in a file on your machine. In Core Basic Online, the optional view-only account panel encrypts it in this browser with your passphrase. Account reads go directly from your browser to Clore.",
   },
   {
     q: "Who runs this?",
-    a: "You do. Aigarth Cloud publishes the code. Nothing about your account passes through us, because nothing about your account touches a server we run.",
+    a: "You run the full console locally. Aigarth Cloud hosts a view-only Core Basic with the same dashboard UI. Our server reads public Jetski and Maria data without saving your wallet list or snapshots; optional Clore account reads go directly from your browser to Clore.",
   },
   {
     q: "Does it trade for me?",
-    a: "No. Core Basic shows Maria's hourly BTC calls, scored accuracy, and the matching candle chart on your own machine. It cannot place a real order.",
+    a: "No. Core Basic shows Maria's hourly BTC calls, scored accuracy, and the matching candle chart locally or online. The hosted view cannot place a real order.",
+  },
+  {
+    q: "Can I track miners I set up elsewhere?",
+    a: "Yes. In Core Basic Online, add the QUBIC payout wallet your miners use. The dashboard reads its public Jetski PPLNS and SOLO records without a Clore token. Wallets and recent snapshots stay in your browser. Other pool integrations will appear when they are verified.",
   },
 ];
 
@@ -149,18 +154,18 @@ function Hero() {
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a href={REPO} target="_blank" rel="noreferrer">
+              <a href={HOSTED}>
                 <Button size="lg" className="gap-2 font-medium">
-                  <Github className="h-4 w-4" />
-                  Get the console
+                  <ArrowRight className="h-4 w-4" />
+                  Open Core Basic Online
                 </Button>
               </a>
-              <Link href="#how">
+              <a href={REPO} target="_blank" rel="noreferrer">
                 <Button size="lg" variant="outline" className="gap-1.5">
-                  See how it works
-                  <ArrowRight className="h-4 w-4" />
+                  <Github className="h-4 w-4" />
+                  Run locally
                 </Button>
-              </Link>
+              </a>
             </div>
 
             <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted-foreground">
@@ -542,7 +547,8 @@ function TheMoney() {
               </div>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 The code is free and open source under the Qubic Anti-Military
-                License. There is no hosted tier and no account. You run it.
+                License. Core Basic Online is a free view-only preview; the full
+                console runs on your machine.
               </p>
             </div>
           </div>
