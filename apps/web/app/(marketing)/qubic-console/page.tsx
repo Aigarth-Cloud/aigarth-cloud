@@ -150,7 +150,9 @@ function Hero() {
               Aigarth Cloud Qubic Compute Console rents a machine from the
               Clore.ai marketplace, runs the official Jetski miner on it, and
               keeps the books so you can see what the machine cost against what
-              the mining earned.
+              the mining earned. Already mining elsewhere? Open Core Basic
+              Online and add your Jetski payout wallet to see its public pool
+              activity, with no Clore key or console setup.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
