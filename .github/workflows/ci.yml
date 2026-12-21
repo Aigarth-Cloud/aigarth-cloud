@@ -88,7 +88,16 @@ jobs:
 
       - name: Lint
         run: pnpm lint
-        continue-on-error: false
+        # Non-blocking for the same reason as the format check above, and
+        # for a more concrete one: `eslint src` is the lint script for
+        # packages/{utils,sdk,ui}, but those packages have no ESLint
+        # configuration at all, and ESLint 8 only picks up .js files when
+        # invoked with a bare directory pattern. The step fails on
+        # "No files matching the pattern \"src\" were found" before it
+        # lints anything, so it has never reported a real result.
+        # Set ESLint up properly (config + --ext .ts) and drop this
+        # override in the same change.
+        continue-on-error: true
 
       - name: Typecheck
         run: pnpm typecheck
