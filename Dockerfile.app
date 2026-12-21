@@ -27,7 +27,7 @@ ARG NEXT_PUBLIC_GA_ID=""
 ENV NEXT_PUBLIC_GA_ID=${NEXT_PUBLIC_GA_ID}
 ENV PNPM_HOME=/pnpm
 ENV PATH=/pnpm:$PATH
-RUN corepack enable && corepack prepare pnpm@12.30.1 --activate
+RUN npm install -g pnpm@12.30.1 && pnpm --version
 # better-sqlite3 (a dashboard runtime dependency) ships no
 # prebuilt binary for the Node 26 ABI, so pnpm falls back to node-gyp,
 # which needs a Python interpreter and a C/C++ toolchain to compile the
