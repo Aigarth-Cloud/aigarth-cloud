@@ -68,10 +68,6 @@ interface WalletVaultFileImportDialogProps {
   onOpenChange: (open: boolean) => void;
   /** Called with the loaded seed + address when the import succeeds. */
   onSuccess?: (result: ImportResult) => void;
-  /**
-   * Open the "use a different method" flow instead. Default: hidden.
-   */
-  onUsePasteAddress?: () => void;
   /** Show a "Download my vault" affordance for plain-seed imports. */
   onRequestDownload?: (result: ImportResult) => void;
   /** Whether the dev escape hatch is available. Mirrors the vault dialog. */
@@ -94,7 +90,6 @@ export function WalletVaultFileImportDialog({
   open,
   onOpenChange,
   onSuccess,
-  onUsePasteAddress,
   onRequestDownload,
   forceCloseable,
   autoOpenFilePicker = false,
@@ -243,7 +238,6 @@ export function WalletVaultFileImportDialog({
               onPickFile={() => inputRef.current?.click()}
               onFile={onFile}
               inputRef={inputRef}
-              onUsePaste={onUsePasteAddress}
             />
           )}
           {mode === "detecting" && <LoaderView key="detecting" label="Reading file…" />}
@@ -263,7 +257,6 @@ export function WalletVaultFileImportDialog({
                 void doImport(file, format);
               }}
               onBack={reset}
-              onUsePaste={onUsePasteAddress}
             />
           )}
           {mode === "pick-seed" && seeds && (
@@ -288,7 +281,6 @@ export function WalletVaultFileImportDialog({
               key="error"
               error={error}
               onRetry={reset}
-              onUsePaste={onUsePasteAddress}
             />
           )}
         </AnimatePresence>
@@ -307,14 +299,12 @@ function IdleView({
   onPickFile,
   onFile,
   inputRef,
-  onUsePaste,
 }: {
   dragOver: boolean;
   setDragOver: (b: boolean) => void;
   onPickFile: () => void;
   onFile: (f: File) => void;
   inputRef: React.RefObject<HTMLInputElement>;
-  onUsePaste?: () => void;
 }) {
   return (
     <motion.div
@@ -392,15 +382,6 @@ function IdleView({
         auth nonce.
       </p>
 
-      {onUsePaste && (
-        <button
-          type="button"
-          onClick={onUsePaste}
-          className="mt-3 block w-full text-center text-xs text-muted-foreground hover:text-primary"
-        >
-          Use a different method
-        </button>
-      )}
     </motion.div>
   );
 }
@@ -416,7 +397,6 @@ function PasswordView({
   error,
   onSubmit,
   onBack,
-  onUsePaste,
 }: {
   file: File;
   format: DetectedFormat;
@@ -428,7 +408,6 @@ function PasswordView({
   error: string | null;
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
   onBack: () => void;
-  onUsePaste?: () => void;
 }) {
   const kindLabel =
     format.kind === "qubic-web-vault" ? "Qubic Web Wallet export" : "aigarth vault";
@@ -510,15 +489,6 @@ function PasswordView({
             )}
           </Button>
         </div>
-        {onUsePaste && (
-          <button
-            type="button"
-            onClick={onUsePaste}
-            className="block w-full text-center text-xs text-muted-foreground hover:text-primary"
-          >
-            Use a different method
-          </button>
-        )}
       </form>
     </motion.div>
   );
@@ -674,11 +644,9 @@ function SuccessView({
 function ErrorView({
   error,
   onRetry,
-  onUsePaste,
 }: {
   error: string | null;
   onRetry: () => void;
-  onUsePaste?: () => void;
 }) {
   return (
     <motion.div
@@ -699,15 +667,6 @@ function ErrorView({
         <Button type="button" onClick={onRetry} className="w-full">
           Try a different file
         </Button>
-        {onUsePaste && (
-          <button
-            type="button"
-            onClick={onUsePaste}
-            className="block w-full text-center text-xs text-muted-foreground hover:text-primary"
-          >
-            Use a different method
-          </button>
-        )}
       </div>
     </motion.div>
   );

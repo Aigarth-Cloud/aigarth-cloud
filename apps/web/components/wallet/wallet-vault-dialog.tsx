@@ -41,11 +41,10 @@ import { exportAigarthVault, downloadAigarthVault } from "@/lib/wallet/file-impo
  *   - Real Qubic SchnorrQ signatures, verified server-side via K12 +
  *     SchnorrQ_Verify.
  *
- * Three flows:
+ * Two flows:
  *   1. "unlock" / existing vault → password only → session restored.
  *   2. "create" / no vault      → password + Remember me → seed
  *      shown once for backup → session active.
- *   3. Fallback to paste-address is offered at the bottom.
  *
  * The parent (ConnectQubicWallet) reads the unlocked session via
  * `WalletVault.active` and uses it to sign the auth nonce. The seed
@@ -62,11 +61,6 @@ interface WalletVaultDialogProps {
    * is expected to use `WalletVault.active` to sign the auth nonce.
    */
   onSuccess?: (session: UnlockedSession) => void;
-  /**
-   * Show a "use a different method" affordance that opens the
-   * paste-address flow instead. Default: true.
-   */
-  onUsePasteAddress?: () => void;
   /**
    * When the user cancels without unlocking, also clear the in-memory
    * session so the parent doesn't accidentally sign with a half-loaded
@@ -96,7 +90,6 @@ export function WalletVaultDialog({
   open,
   onOpenChange,
   onSuccess,
-  onUsePasteAddress,
   clearOnCancel = true,
   forceCloseable,
 }: WalletVaultDialogProps) {
@@ -245,7 +238,6 @@ export function WalletVaultDialog({
               busy={busy}
               error={error}
               onSubmit={handleSubmit}
-              onUsePaste={onUsePasteAddress}
             />
           )}
           {mode === "create" && (
@@ -262,7 +254,6 @@ export function WalletVaultDialog({
               busy={busy}
               error={error}
               onSubmit={handleSubmit}
-              onUsePaste={onUsePasteAddress}
             />
           )}
           {mode === "seed-backup" && session && (
@@ -296,7 +287,6 @@ export function WalletVaultDialog({
                 setError(null);
                 setMode(WalletVault.exists() ? "unlock" : "create");
               }}
-              onUsePaste={onUsePasteAddress}
             />
           )}
         </AnimatePresence>
@@ -317,7 +307,6 @@ function UnlockView({
   busy,
   error,
   onSubmit,
-  onUsePaste,
 }: {
   password: string;
   setPassword: (s: string) => void;
@@ -326,7 +315,6 @@ function UnlockView({
   busy: boolean;
   error: string | null;
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
-  onUsePaste?: () => void;
 }) {
   return (
     <motion.div
@@ -371,15 +359,6 @@ function UnlockView({
             </>
           )}
         </Button>
-        {onUsePaste && (
-          <button
-            type="button"
-            onClick={onUsePaste}
-            className="block w-full text-center text-xs text-muted-foreground hover:text-primary"
-          >
-            Use a different method
-          </button>
-        )}
       </form>
     </motion.div>
   );
@@ -397,7 +376,6 @@ function CreateView({
   busy,
   error,
   onSubmit,
-  onUsePaste,
 }: {
   password: string;
   setPassword: (s: string) => void;
@@ -410,7 +388,6 @@ function CreateView({
   busy: boolean;
   error: string | null;
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
-  onUsePaste?: () => void;
 }) {
   return (
     <motion.div
@@ -465,15 +442,6 @@ function CreateView({
             </>
           )}
         </Button>
-        {onUsePaste && (
-          <button
-            type="button"
-            onClick={onUsePaste}
-            className="block w-full text-center text-xs text-muted-foreground hover:text-primary"
-          >
-            Use a different method
-          </button>
-        )}
       </form>
     </motion.div>
   );
@@ -615,11 +583,9 @@ function SeedBackupView({
 function ErrorView({
   error,
   onRetry,
-  onUsePaste,
 }: {
   error: string | null;
   onRetry: () => void;
-  onUsePaste?: () => void;
 }) {
   return (
     <motion.div
@@ -642,15 +608,6 @@ function ErrorView({
         <Button type="button" onClick={onRetry} className="w-full">
           Try again
         </Button>
-        {onUsePaste && (
-          <button
-            type="button"
-            onClick={onUsePaste}
-            className="block w-full text-center text-xs text-muted-foreground hover:text-primary"
-          >
-            Use a different method
-          </button>
-        )}
       </div>
     </motion.div>
   );
