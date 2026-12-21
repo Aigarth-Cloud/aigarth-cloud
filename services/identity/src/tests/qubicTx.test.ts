@@ -29,6 +29,7 @@ import {
   isValidQubicAddress,
   addressToPublicKey,
   verifyQubicTransactionSignature,
+  resolveQubicExports,
 } from "../lib/qubic.js";
 
 // A 60-char A-Z address (deterministic-looking, but arbitrary). The
@@ -48,10 +49,10 @@ let ADDR_PUBKEY: Uint8Array = new Uint8Array(32);
 let QUBIC_HELPER: { getIdentity(pk: Uint8Array): Promise<string> } | null = null;
 
 beforeAll(async () => {
+  // Use the SAME resolver the service uses, so this suite exercises the
+  // production export-resolution path rather than a test-only variant.
   const mod = await import("@qubic-lib/qubic-ts-library");
-  const lib = (mod.default ?? mod) as unknown as {
-    QubicHelper: new () => { getIdentity(pk: Uint8Array): Promise<string> };
-  };
+  const lib = resolveQubicExports(mod);
   QUBIC_HELPER = new lib.QubicHelper();
   // Pick an arbitrary non-zero 32-byte pubkey. The first byte is set
   // to 0x42 to avoid the all-zero edge case.
