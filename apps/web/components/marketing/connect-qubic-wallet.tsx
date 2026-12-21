@@ -9,8 +9,6 @@ import {
   ChevronDown,
   ChevronUp,
   KeyRound,
-  ShieldCheck,
-  ExternalLink,
   Lock,
   Sparkles,
   Upload,
@@ -38,7 +36,7 @@ import {
 /**
  * ConnectQubicWallet: a Qubic-themed "Sign in with your Qubic wallet" CTA.
  *
- * Five peer options, in priority order. The first one whose preconditions
+ * Four peer options, in priority order. The first one whose preconditions
  * are met becomes the primary CTA. The rest are reachable via "More options".
  *
  *   1. **Browser wallet**: `window.qubic` is probed. If present, we
@@ -51,8 +49,7 @@ import {
  *      MetaMask and `wallet_getSnaps` for `npm:@qubic-lib/qubic-mm-snap`.
  *      The snap exposes `getPublicId` to discover the user's Qubic
  *      address. It does NOT yet expose a `signMessage` RPC, so for
- *      signing we hand off to the in-browser vault (or paste-address
- *      legacy stub if no vault exists for that address). The snap is
+ *      signing we hand off to the in-browser vault. The snap is
  *      effectively an address-discovery convenience today.
  *
  *   3. **In-browser vault**: when no provider is detected, we check
@@ -73,14 +70,12 @@ import {
  *      seed is decrypted in memory only and not persisted; the user
  *      can later choose to save it as a local vault.
  *
- *   5. **Paste address**: last-resort fallback, DEVELOPMENT ONLY. The
- *      user pastes a 60-char Qubic address. The signature is a
- *      deterministic SHA-256 dev stub, which the server's verifier
- *      accepts via its `stub_unverified` path ONLY when it is explicitly
- *      opted in (ALLOW_UNVERIFIED_WALLET_SIG=1) and never in production.
- *      A Qubic address is public, so this path proves no ownership at
- *      all — it is compiled out of production builds (see
- *      PASTE_FALLBACK_ENABLED below).
+ *   There is no "paste an address" fallback. A Qubic address is a
+ *   public on-chain identity, so pasting one proves no ownership: the
+ *   only thing a server could accept without a signature is an
+ *   authentication bypass (GHSA-5hr7-mv78-qhvh). The in-browser vault
+ *   gives anyone a real 64-byte SchnorrQ signature with no Qubic
+ *   wallet installed, so no unverified path is needed.
  *
  *   After either path, POST /api/auth/wallet/start → sign →
  *   POST /api/auth/wallet/finish → server finds-or-creates the user
@@ -94,7 +89,6 @@ import {
 type Phase =
   | "idle"
   | "detecting"
-  | "needs_address"
   | "requesting_nonce"
   | "signing"
   | "verifying"
@@ -114,19 +108,6 @@ declare global {
 
 const QUBIC_ADDRESS_REGEX = /^[A-Z]{60}$/;
 const REDIRECT_DEFAULT = "/dashboard";
-
-/**
- * The paste-address fallback signs with a 32-byte dev stub. The identity
- * service accepts that stub only when it is explicitly opted in
- * (ALLOW_UNVERIFIED_WALLET_SIG=1) and never when NODE_ENV=production
- * (see services/identity/src/lib/qubic.ts, GHSA-5hr7-mv78-qhvh).
- *
- * A Qubic address is a public on-chain identity, so an unverified stub
- * means "no proof of ownership at all". Offering the option in a
- * production build would leave a button that can only ever fail, so it
- * is compiled out of production bundles entirely.
- */
-const PASTE_FALLBACK_ENABLED = process.env.NODE_ENV !== "production";
 
 interface ConnectQubicWalletProps {
   className?: string;
@@ -167,8 +148,6 @@ export function ConnectQubicWallet({
   const [vaultDialogOpen, setVaultDialogOpen] = React.useState(false);
   const [importDialogOpen, setImportDialogOpen] = React.useState(false);
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
-  const [address, setAddress] = React.useState("");
-  const [showPaste, setShowPaste] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [created, setCreated] = React.useState<boolean | null>(null);
 
@@ -187,9 +166,8 @@ export function ConnectQubicWallet({
     if (snap?.hasQubicSnap) return "Connect with Qubic (MetaMask snap)";
     if (vaultExists === true) return "Unlock my Qubic wallet";
     if (vaultExists === false) return "Create a Qubic wallet";
-    if (phase === "needs_address") return "Sign in with this address";
     return "Connect Qubic Wallet";
-  }, [label, providerDetected, snap, vaultExists, phase]);
+  }, [label, providerDetected, snap, vaultExists]);
 
   // What the primary button should show as a leading icon, given state
   const primaryIcon = React.useMemo(() => {
@@ -216,11 +194,10 @@ export function ConnectQubicWallet({
       }
       const { nonce, message } = (await startRes.json()) as { nonce: string; message: string };
 
-      // 2. Sign the message. Four paths, in priority order:
+      // 2. Sign the message. Three paths, in priority order:
       //    a. window.qubic browser wallet (real SchnorrQ via extension)
       //    b. MetaMask Qubic snap (kind: "transaction" — Option B)
       //    c. in-browser vault (real SchnorrQ via decrypted seed)
-      //    d. paste-address dev stub (format-only on the server)
       setPhase("signing");
 
       // (a) Browser wallet (window.qubic)
@@ -278,17 +255,15 @@ export function ConnectQubicWallet({
         return;
       }
 
-      // (d) Paste-address dev stub — DEVELOPMENT ONLY. The server accepts
-      // a 32-byte stub only when it is explicitly opted in and never in
-      // production, so there is nothing to gain by producing one here.
-      if (!PASTE_FALLBACK_ENABLED) {
-        throw new Error(
-          "No Qubic wallet is available for this address. Install the Qubic " +
-            "browser wallet, use the MetaMask snap, or unlock your vault.",
-        );
-      }
-      const signature = await devStubSign(message);
-      await submitFinish({ address: addr, signature, nonce, kind: "message" });
+      // No signing path left. Every option above produces a real 64-byte
+      // SchnorrQ signature, which is the only thing the server accepts.
+      // There is deliberately no unverified fallback: a Qubic address is a
+      // public on-chain identity, so an unsigned one proves no ownership
+      // (GHSA-5hr7-mv78-qhvh).
+      throw new Error(
+        "No Qubic wallet is available for this address. Install the Qubic " +
+          "browser wallet, use the MetaMask snap, or unlock your vault.",
+      );
     } catch (e) {
       setError((e as Error).message);
       setPhase("error");
@@ -341,19 +316,17 @@ export function ConnectQubicWallet({
         })) as string[];
         const addr = accounts?.[0];
         if (!addr || !QUBIC_ADDRESS_REGEX.test(addr)) {
-          setShowPaste(true);
-          setPhase("needs_address");
+          setPhase("error");
           setError(
-            "Your Qubic wallet did not return a valid 60-character address. Paste it below to continue.",
+            "Your Qubic wallet did not return a valid 60-character address.",
           );
           return;
         }
         await signAndSubmit(addr);
       } catch (e) {
-        setShowPaste(true);
-        setPhase("needs_address");
+        setPhase("error");
         setError(
-          `Could not reach your Qubic wallet: ${(e as Error).message ?? "unknown error"}. Paste your address below to continue.`,
+          `Could not reach your Qubic wallet: ${(e as Error).message ?? "unknown error"}.`,
         );
       }
       return;
@@ -409,15 +382,6 @@ export function ConnectQubicWallet({
     setVaultExists(true);
     setError(null);
     await signAndSubmit(session.publicAddress);
-  }
-
-  /** Switch to the paste-address fallback (used by dialog's "use a different method"). */
-  function onUsePasteAddress() {
-    if (!PASTE_FALLBACK_ENABLED) return;
-    setVaultDialogOpen(false);
-    setImportDialogOpen(false);
-    setShowPaste(true);
-    setPhase("needs_address");
   }
 
   /**
@@ -478,16 +442,6 @@ export function ConnectQubicWallet({
   async function deriveAddressFromSeed(seed: string): Promise<string> {
     const { deriveQubicAddress } = await import("@/lib/wallet/qubic");
     return deriveQubicAddress(seed);
-  }
-
-  function onSubmitAddress(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const trimmed = address.trim().toUpperCase();
-    if (!QUBIC_ADDRESS_REGEX.test(trimmed)) {
-      setError("Qubic addresses are 60 uppercase letters (A–Z).");
-      return;
-    }
-    signAndSubmit(trimmed);
   }
 
   const busy = phase === "requesting_nonce" || phase === "signing" || phase === "verifying";
@@ -575,78 +529,6 @@ export function ConnectQubicWallet({
         )}
       </div>
 
-      <AnimatePresence>
-        {PASTE_FALLBACK_ENABLED && showPaste && providerDetected === false && (
-          <motion.div
-            initial={{ opacity: 0, height: 0, y: -4 }}
-            animate={{ opacity: 1, height: "auto", y: 0 }}
-            exit={{ opacity: 0, height: 0, y: -4 }}
-            transition={{ duration: 0.2 }}
-            className="mt-3 overflow-hidden"
-          >
-            <form
-              onSubmit={onSubmitAddress}
-              className={cn("rounded-xl border p-3", t.border, t.surface)}
-            >
-              <label
-                htmlFor="qubic-address"
-                className={cn(
-                  "flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.18em]",
-                  t.link,
-                )}
-              >
-                <ShieldCheck className="h-3 w-3" />
-                Paste your Qubic address
-              </label>
-              <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-                <input
-                  id="qubic-address"
-                  name="address"
-                  type="text"
-                  autoComplete="off"
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder="ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFG"
-                  maxLength={60}
-                  disabled={busy}
-                  className={cn(
-                    "flex-1 rounded-md border px-3 py-2 font-mono text-xs uppercase tracking-wider outline-none",
-                    t.input,
-                  )}
-                />
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={busy || address.length === 0}
-                  className="gap-1.5"
-                  style={
-                    isQubic
-                      ? { background: t.primary, color: t.onPrimary }
-                      : undefined
-                  }
-                >
-                  {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Sign in"}
-                </Button>
-              </div>
-              <p className={cn("mt-2 text-[10px]", t.body)}>
-                60 uppercase letters (A–Z). No email, no KYC. The wallet is your identity.
-                <a
-                  href="https://docs.qubic.org"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={cn("ml-1 inline-flex items-center gap-0.5 hover:underline", t.link)}
-                >
-                  What is a Qubic address?
-                  <ExternalLink className="h-2.5 w-2.5" />
-                </a>
-              </p>
-            </form>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {error && (
         <motion.p
           initial={{ opacity: 0, y: -2 }}
@@ -657,7 +539,7 @@ export function ConnectQubicWallet({
         </motion.p>
       )}
 
-      {providerDetected === false && phase === "idle" && !showPaste && (
+      {providerDetected === false && phase === "idle" && (
         <div className="mt-2 space-y-1">
           <p className={cn("text-[10px]", t.bodyDim)}>
             {vaultExists
@@ -671,7 +553,7 @@ export function ConnectQubicWallet({
 
       {/* More options: secondary peer connections. Hidden behind a
           disclosure so the primary CTA stays prominent. */}
-      {!busy && phase === "idle" && !showPaste && (
+      {!busy && phase === "idle" && (
         <div className="mt-3">
           <button
             type="button"
@@ -723,32 +605,6 @@ export function ConnectQubicWallet({
                     </div>
                   </div>
                 </button>
-                {PASTE_FALLBACK_ENABLED && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMoreOptionsOpen(false);
-                      setShowPaste(true);
-                      setPhase("needs_address");
-                    }}
-                    className={cn(
-                      "flex items-start gap-2 rounded-lg border p-2.5 text-left transition-colors",
-                      t.border,
-                      t.surface,
-                      "hover:border-primary/60",
-                    )}
-                  >
-                    <KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-                    <div>
-                      <div className="text-[11px] font-medium text-foreground">
-                        Use a different address
-                      </div>
-                      <div className="mt-0.5 text-[10px] leading-snug text-muted-foreground">
-                        Paste a 60-char Qubic address. Dev-stub signing.
-                      </div>
-                    </div>
-                  </button>
-                )}
                 {snap && !snap.hasQubicSnap && (
                   <button
                     type="button"
@@ -801,7 +657,6 @@ export function ConnectQubicWallet({
         open={vaultDialogOpen}
         onOpenChange={setVaultDialogOpen}
         onSuccess={onVaultSuccess}
-        onUsePasteAddress={PASTE_FALLBACK_ENABLED ? onUsePasteAddress : undefined}
       />
 
       {/* File import dialog. The `autoOpenFilePicker` flag triggers
@@ -813,7 +668,6 @@ export function ConnectQubicWallet({
         open={importDialogOpen}
         onOpenChange={setImportDialogOpen}
         onSuccess={onImportSuccess}
-        onUsePasteAddress={PASTE_FALLBACK_ENABLED ? onUsePasteAddress : undefined}
         onRequestDownload={onImportRequestDownload}
         autoOpenFilePicker
       />
@@ -822,18 +676,6 @@ export function ConnectQubicWallet({
 }
 
 // ---------- Helpers ----------
-
-/**
- * Dev-stub signature: deterministic SHA-256 of the message, encoded as
- * base64url. DEVELOPMENT ONLY — the server's verifyQubicSignature()
- * accepts a 32-byte stub only when explicitly opted in
- * (ALLOW_UNVERIFIED_WALLET_SIG=1) and never in production.
- */
-async function devStubSign(message: string): Promise<string> {
-  const enc = new TextEncoder();
-  const buf = await crypto.subtle.digest("SHA-256", enc.encode(message));
-  return bytesToBase64Url(new Uint8Array(buf));
-}
 
 function bytesToBase64Url(bytes: Uint8Array): string {
   let bin = "";
