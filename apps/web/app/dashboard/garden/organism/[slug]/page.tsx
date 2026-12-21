@@ -35,7 +35,7 @@ import { LiveNeuralField } from "@/components/organism/LiveNeuralField";
 import { ExperienceStream } from "@/components/organism/ExperienceStream";
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 interface RawOrganism {
@@ -114,11 +114,12 @@ function lineageToChain(tree: RawLineage, target: string): LineageNode[] {
   return acc;
 }
 
-export default async function OrganismDetailPage({ params }: PageProps) {
-  const session = getSession();
+export default async function OrganismDetailPage(props: PageProps) {
+  const params = await props.params;
+  const session = await getSession();
   if (!session) redirect("/login");
 
-  const a = getAigarth()!;
+  const a = (await getAigarth())!;
   const slug = decodeURIComponent(params.slug);
 
   // 1) Load the organism. 404 if it doesn't exist or is not visible.
@@ -138,12 +139,12 @@ export default async function OrganismDetailPage({ params }: PageProps) {
       .fitness(slug, { limit: 50 })
       .catch(
         () =>
-          ({
+          (({
             data: [] as OrganismFitnessPoint[],
             nextOffset: null,
             limit: 0,
-            offset: 0,
-          }) as FitnessRes,
+            offset: 0
+          }) as FitnessRes),
       ),
     a.organisms
       .lineage(slug)

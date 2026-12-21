@@ -7,7 +7,7 @@ import { DashboardTopbarClient } from "./dashboard-topbar-client";
  * the search + theme + notifications + user menu.
  */
 export async function DashboardTopbar() {
-  const aigarth = getAigarth();
+  const aigarth = await getAigarth();
   let user: { id: string; name: string; email: string } | null = null;
   let activeAddressPrefix: string | null = null;
   if (aigarth) {

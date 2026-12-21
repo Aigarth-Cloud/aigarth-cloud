@@ -4,7 +4,8 @@ import { PhaseDetailView } from "@/components/pages/phases";
 
 export const dynamic = "force-dynamic";
 
-export default function Page({ params }: { params: { id: string } }) {
+export default async function Page(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const phase = getPhase(params.id);
   if (!phase) notFound();
   const tasks = listTasksByPhase(params.id);

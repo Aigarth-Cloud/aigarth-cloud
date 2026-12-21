@@ -45,9 +45,9 @@ function statusBadge(status: string) {
 }
 
 export default async function DatasetsPage() {
-  const session = getSession();
+  const session = await getSession();
   if (!session) redirect("/login");
-  const a = getAigarth()!;
+  const a = (await getAigarth())!;
 
   // List the user's own datasets by filtering on owner. The SDK
   // doesn't have a "me" shortcut yet, so we filter client-side

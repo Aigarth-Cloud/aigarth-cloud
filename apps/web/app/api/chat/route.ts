@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
  * Body: { messages: ChatMessage[], model?: string, stream?: boolean }
  */
 export async function POST(req: NextRequest) {
-  const session = getSession();
+  const session = await getSession();
   if (!session) {
     return new Response(JSON.stringify({ error: "Not authenticated" }), {
       status: 401,
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  const a = getAigarth();
+  const a = await getAigarth();
   if (!a) {
     return new Response(JSON.stringify({ error: "Not authenticated" }), {
       status: 401,

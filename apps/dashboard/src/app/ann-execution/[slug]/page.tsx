@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 function fmtTime(iso: string | null | undefined): string {
@@ -25,7 +25,8 @@ function fmtTime(iso: string | null | undefined): string {
   }
 }
 
-export default async function AnnDetailDashboardPage({ params }: PageProps) {
+export default async function AnnDetailDashboardPage(props: PageProps) {
+  const params = await props.params;
   const all = await loadAnnsWithExecutionInfo();
   const ann = all.find((a) => a.slug === params.slug);
   if (!ann) notFound();

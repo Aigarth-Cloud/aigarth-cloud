@@ -12,11 +12,9 @@ export const dynamic = "force-dynamic";
  * to manage keys. The browser can't reach services/ann directly
  * because the JWT is HttpOnly.
  */
-export async function POST(
-  req: NextRequest,
-  { params }: { params: { slug: string } },
-) {
-  const a = getAigarth();
+export async function POST(req: NextRequest, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
+  const a = await getAigarth();
   if (!a) {
     return NextResponse.json({ error: { message: "Not authenticated" } }, { status: 401 });
   }

@@ -81,11 +81,12 @@ function fmtDate(iso: string): string {
   }
 }
 
-export default async function DatasetDetailPage({
-  params,
-}: {
-  params: { slug: string };
-}) {
+export default async function DatasetDetailPage(
+  props: {
+    params: Promise<{ slug: string }>;
+  }
+) {
+  const params = await props.params;
   const a = getAigarthPublic();
   const dataset = await a.datasets.retrieve(params.slug).catch(() => null);
   if (!dataset) notFound();

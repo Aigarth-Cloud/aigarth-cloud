@@ -13,15 +13,13 @@ import { getAigarth } from "@/lib/server/aigarth";
 
 export const dynamic = "force-dynamic";
 
-export async function DELETE(
-  _req: NextRequest,
-  { params }: { params: { id: string } },
-) {
-  const session = getSession();
+export async function DELETE(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   }
-  const a = getAigarth();
+  const a = await getAigarth();
   if (!a) {
     return NextResponse.json({ error: "Aigarth SDK not configured" }, { status: 500 });
   }

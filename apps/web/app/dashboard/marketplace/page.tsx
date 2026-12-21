@@ -66,10 +66,10 @@ function fmtEndsAt(iso: string): string {
 }
 
 export default async function MarketplacePage() {
-  const session = getSession();
+  const session = await getSession();
   if (!session) redirect("/login");
 
-  const a = getAigarth()!;
+  const a = (await getAigarth())!;
   const [listingsRes, auctionsRes] = await Promise.all([
     a.marketplace.listings.list({ limit: 30 }).catch(() => ({ data: [] as RawListing[] })),
     a.marketplace.auctions.list().catch(() => ({ data: [] as RawAuction[] })),

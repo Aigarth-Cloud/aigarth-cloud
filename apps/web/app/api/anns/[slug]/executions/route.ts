@@ -10,11 +10,9 @@ export const dynamic = "force-dynamic";
  * Server-side proxy to services/ann's GET /v1/anns/:idOrSlug/executions.
  * Public — anyone with a session can read the execution history.
  */
-export async function GET(
-  req: NextRequest,
-  { params }: { params: { slug: string } },
-) {
-  const a = getAigarth();
+export async function GET(req: NextRequest, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
+  const a = await getAigarth();
   if (!a) {
     return NextResponse.json({ error: { message: "Not authenticated" } }, { status: 401 });
   }

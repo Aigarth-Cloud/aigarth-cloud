@@ -8,10 +8,11 @@ import { TutorialDetailView } from "@/components/pages/tutorial-detail";
 export const dynamic = "force-dynamic";
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
-export default function Page({ params }: PageProps) {
+export default async function Page(props: PageProps) {
+  const params = await props.params;
   const raw = decodeURIComponent(params.slug);
   const candidates = canonicalizePathVariants(raw);
 

@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
     access_token: string;
     user: { id: string; email: string; name: string };
   };
-  setSession({
+  await setSession({
     accessToken: data.access_token,
     userId: data.user.id,
     email: data.user.email,

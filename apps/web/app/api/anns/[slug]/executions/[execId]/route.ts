@@ -13,9 +13,10 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(
   _req: NextRequest,
-  { params }: { params: { slug: string; execId: string } },
+  props: { params: Promise<{ slug: string; execId: string }> }
 ) {
-  const a = getAigarth();
+  const params = await props.params;
+  const a = await getAigarth();
   if (!a) {
     return NextResponse.json({ error: { message: "Not authenticated" } }, { status: 401 });
   }

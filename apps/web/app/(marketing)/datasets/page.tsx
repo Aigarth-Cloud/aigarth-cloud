@@ -72,11 +72,12 @@ const LICENSE_OPTIONS = [
   { value: "custom",    label: "Custom" },
 ];
 
-export default async function DatasetsCatalogPage({
-  searchParams,
-}: {
-  searchParams: { kind?: string; license?: string; search?: string };
-}) {
+export default async function DatasetsCatalogPage(
+  props: {
+    searchParams: Promise<{ kind?: string; license?: string; search?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const a = getAigarthPublic();
   const result = await a.datasets
     .catalog({

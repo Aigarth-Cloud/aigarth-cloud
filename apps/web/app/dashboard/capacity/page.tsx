@@ -39,10 +39,10 @@ function fmtQu(qubic: string | number | bigint | undefined, digits = 2): string 
 }
 
 export default async function CapacityPage() {
-  const session = getSession();
+  const session = await getSession();
   if (!session) redirect("/login");
 
-  const a = getAigarth()!;
+  const a = (await getAigarth())!;
 
   const [credit, reservationsRes, walletsRes, stats] = await Promise.all([
     a.compute.credit().catch(() => null),

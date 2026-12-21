@@ -37,10 +37,10 @@ function fmtQu(per1k: string | undefined): string {
 }
 
 export default async function ModelsPage() {
-  const session = getSession();
+  const session = await getSession();
   if (!session) redirect("/login");
 
-  const a = getAigarth()!;
+  const a = (await getAigarth())!;
   const res = await a.models.list().catch(() => ({ data: [] as RawModel[] }));
   const models = (res.data as unknown as RawModel[]) ?? [];
 

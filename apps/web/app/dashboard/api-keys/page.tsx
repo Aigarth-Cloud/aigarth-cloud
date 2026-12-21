@@ -7,10 +7,10 @@ import { getSession } from "@/lib/server/session";
 import { ApiKeysClient } from "./client";
 
 export default async function APIKeysPage() {
-  const session = getSession();
+  const session = await getSession();
   if (!session) redirect("/login");
 
-  const a = getAigarth()!;
+  const a = (await getAigarth())!;
   let keys: Awaited<ReturnType<typeof a.keys.list>>["data"] = [];
   let loadError: string | null = null;
   try {

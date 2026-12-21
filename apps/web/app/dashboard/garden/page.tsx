@@ -163,10 +163,10 @@ function fmtPct100(value: string | number | null | undefined): string | null {
 }
 
 export default async function GardenPage() {
-  const session = getSession();
+  const session = await getSession();
   if (!session) redirect("/login");
 
-  const a = getAigarth()!;
+  const a = (await getAigarth())!;
 
   // Pull in parallel. Each .catch returns an empty payload so the page
   // never crashes if one service is down — the Garden degrades

@@ -62,10 +62,10 @@ function fmtTokens(t: string | number | bigint | undefined): string {
 }
 
 export default async function BillingPage() {
-  const session = getSession();
+  const session = await getSession();
   if (!session) redirect("/login");
 
-  const a = getAigarth()!;
+  const a = (await getAigarth())!;
 
   const [plansRes, subsRes, invoicesRes, creditsRes] = await Promise.all([
     a.billing.plans.list().catch(() => ({ data: [] as RawPlan[] })),

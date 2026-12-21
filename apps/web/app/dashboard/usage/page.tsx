@@ -40,10 +40,10 @@ interface RawRequest {
 }
 
 export default async function UsagePage() {
-  const session = getSession();
+  const session = await getSession();
   if (!session) redirect("/login");
 
-  const a = getAigarth()!;
+  const a = (await getAigarth())!;
 
   const [usageRes, recentRes, stats] = await Promise.all([
     a.usage.list().catch(() => null),

@@ -304,7 +304,7 @@ function IdleView({
   setDragOver: (b: boolean) => void;
   onPickFile: () => void;
   onFile: (f: File) => void;
-  inputRef: React.RefObject<HTMLInputElement>;
+  inputRef: React.RefObject<HTMLInputElement | null>;
 }) {
   return (
     <motion.div

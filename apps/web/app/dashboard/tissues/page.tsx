@@ -47,10 +47,10 @@ function stateBadge(t: RawTissue) {
 }
 
 export default async function TissuesPage() {
-  const session = getSession();
+  const session = await getSession();
   if (!session) redirect("/login");
 
-  const a = getAigarth()!;
+  const a = (await getAigarth())!;
   // We don't have an explicit "my tissues" filter on the SDK yet, so we
   // list all public+unlisted and let the UI sort by created_at desc.
   const res = await a.tissues
