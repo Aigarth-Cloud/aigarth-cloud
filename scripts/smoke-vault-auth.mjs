@@ -210,9 +210,9 @@ async function main() {
   //
   //    Regression guard for GHSA-5hr7-mv78-qhvh: the 32-byte "dev stub"
   //    signature proves no ownership of a Qubic address (addresses are
-  //    public on-chain identities), so the server accepts it only when
-  //    explicitly opted in (ALLOW_UNVERIFIED_WALLET_SIG=1) and never
-  //    when NODE_ENV=production. A stub that authenticates is an
+  //    public on-chain identities). The unverified path was removed
+  //    outright, so there is no environment and no opt-in that makes a
+  //    stub authenticate. A stub that authenticates is an
   //    authentication bypass, not a convenience.
   const start2 = await fetch(`${BASE}/v1/auth/wallet/start`, {
     method: "POST",
@@ -237,8 +237,7 @@ async function main() {
     const body2 = await finish2.json().catch(() => ({}));
     throw new Error(
       "SECURITY: the 32-byte dev-stub signature was ACCEPTED and minted a session. " +
-        "The identity service must reject it unless ALLOW_UNVERIFIED_WALLET_SIG=1 " +
-        "is set on a non-production environment. " +
+        "The identity service must reject it in every environment. " +
         `verification.reason=${body2?.verification?.reason}`,
     );
   }
@@ -248,9 +247,14 @@ async function main() {
     status: stubStatus,
     body: stubText,
   });
-  if (!/bad_signature_format/i.test(stubText)) {
+  // The stub can be rejected in two places: at the schema boundary,
+  // where a length floor turns it into "Invalid input", or in the
+  // verifier, where the wrong length becomes "bad_signature_format".
+  // Both are correct outcomes; what must never happen is a 2xx.
+  if (!/bad_signature_format|invalid input/i.test(stubText)) {
     throw new Error(
-      `stub was rejected for an unexpected reason (expected bad_signature_format): ${stubText}`,
+      `stub was rejected for an unexpected reason ` +
+        `(expected bad_signature_format or Invalid input): ${stubText}`,
     );
   }
 

@@ -104,6 +104,12 @@ export interface QubicVerifyResult {
     | "bad_signature_format"
     | "checksum_mismatch"
     | "verification_failed"
+    /**
+     * Legacy marker, never returned. The 32-byte unverified stub that
+     * used to produce it is gone (GHSA-5hr7-mv78-qhvh). The member is
+     * kept so callers can keep refusing it explicitly, as defence in
+     * depth against a future verifier that reintroduces one.
+     */
     | "stub_unverified";
 }
 
@@ -151,15 +157,14 @@ async function addressMatchesPublicKey(
  *
  *   address   — 60-char uppercase A-Z Qubic identity.
  *   message   — exact UTF-8 message bytes that were signed.
- *   signature — 64 raw bytes for a real Qubic SchnorrQ signature, or
- *               32 bytes for the legacy paste-address dev stub.
+ *   signature — 64 raw bytes for a real Qubic SchnorrQ signature.
  *
- * The dev-stub path is intentionally kept for backwards compatibility
- * with the paste-address fallback on the client. It validates that
- * the address is well-formed and the signature is the right shape,
- * but does not perform the cryptographic check. The new in-browser
- * vault produces real 64-byte SchnorrQ signatures, which are fully
- * verified via K12 + SchnorrQ_Verify below.
+ * The signature is fully verified with K12 + SchnorrQ_Verify against the
+ * public key derived from the address. There is no unverified path: a
+ * Qubic address is a public on-chain identity, so a signature that is
+ * not cryptographically checked proves nothing about who owns it. The
+ * 32-byte "dev stub" that used to be accepted here was an
+ * authentication bypass (GHSA-5hr7-mv78-qhvh) and has been removed.
  */
 export async function verifyQubicSignature(
   address: string,
@@ -196,26 +201,15 @@ export async function verifyQubicSignature(
     return { valid: false, reason: "verification_failed" };
   }
 
-  // Dev-stub path: 32-byte legacy signature from the paste-address
-  // fallback. This performs NO cryptographic verification, so it is
-  // gated strictly to non-production and must be explicitly opted into
-  // via ALLOW_UNVERIFIED_WALLET_SIG=1. Without the gate (and always in
-  // production) it is rejected like any other malformed signature.
+  // There is no unverified path. A Qubic address is a public on-chain
+  // identity, so a signature that is not a real 64-byte SchnorrQ
+  // signature proves nothing about who owns it. The former 32-byte "dev
+  // stub" was exactly that: an authentication bypass that let anyone mint
+  // a session for any wallet-auth account by posting a 32-byte blob and
+  // a public address (GHSA-5hr7-mv78-qhvh). It is gone, along with the
+  // ALLOW_UNVERIFIED_WALLET_SIG opt-in that used to re-enable it.
   //
-  // SECURITY: leaving this ungated is an authentication bypass. Qubic
-  // addresses are public, so an ungated stub lets anyone mint a session
-  // for any wallet-auth account by sending a 32-byte blob and the public
-  // address — no private key, no signature. See SECURITY.md §2
-  // ("Wallets: verified against on-chain ownership").
-  if (signature.length === 32) {
-    const devStubAllowed =
-      process.env.NODE_ENV !== "production" &&
-      process.env.ALLOW_UNVERIFIED_WALLET_SIG === "1";
-    if (!devStubAllowed) {
-      return { valid: false, reason: "bad_signature_format" };
-    }
-    return { valid: true, reason: "stub_unverified" };
-  }
+  // Anything that is not exactly 64 bytes is a malformed signature.
 
   return { valid: false, reason: "bad_signature_format" };
 }
@@ -322,7 +316,6 @@ export type QubicTxVerifyResult =
       | "wrong_input_type"
       | "input_mismatch"
       | "verification_failed"
-      | "stub_unverified"
     };
 
 /**

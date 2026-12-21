@@ -6,9 +6,10 @@
  *   GET  /v1/wallets                      list linked wallets
  *   DELETE /v1/wallets/:id                unlink
  *
- * IMPORTANT: The verify step is currently a format-validated stub.
- * Real Qubic signature verification (K12-based) is required before
- * production use. See src/lib/qubic.ts.
+ * The verify step is a real Qubic signature check: the 64-byte
+ * SchnorrQ signature is verified with K12 + SchnorrQ_Verify against
+ * the public key derived from the address. There is no unverified
+ * fallback. See src/lib/qubic.ts.
  */
 
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
