@@ -14,6 +14,28 @@ These notes apply to this repo only.
 
 - **Internal-token pattern (Phase 18 closeout)** — Service-to-service calls on `/v1/internal/*` (e.g. `services/ann` retrain-scan, `services/economy` wallet-by-user) require a bearer token whose value matches `INTERNAL_TOKEN` on the target service. The dev default is `internal_dev_token_change_me`. Both `services/identity` and `services/economy` set it. Rotate before any non-dev environment.
 
+## Production deploy (VPS 187.124.35.93)
+
+The live site is `aigarth.cloud` (marketing + customer dashboard) and `command.aigarth.cloud` (project tracker), served by the host's shared Traefik at `/docker/traefik` via the `traefik.enable=true` docker labels.
+
+- **A stopped `aigarth-web` makes `aigarth.cloud` return 404, not 502.** Traefik still matches the router but has no live backend, so it serves its own 404. Check `docker ps -a --filter name=aigarth` before debugging DNS or TLS.
+- **Only these images exist on the VPS:** `aigarth/{web,dashboard,identity,gateway,ann,work,founding}`. The compose file lists 12 services, but `qubic`, `billing`, `marketplace`, `tissue`, `dataset`, `economy`, `compute` and `training` have **no image on the host** — `docker compose up -d` for those fails on image pull.
+- **Minimal live set** (enough for the marketing site, dashboard, auth and the ANN pages): `postgres redis identity gateway ann web dashboard`. Measured at ~0% CPU and ~225 MB total.
+- **Leave `aigarth-work` down** unless the work queue is needed: it runs the scheduler + challenger tickers (`SCHEDULER_TICK_MS`, `CHALLENGER_TICK_MS` in `.env.production`) and is the stack's CPU burner. `compute` and `training` are the other heavy pair.
+- Bring-up command:
+  `cd /opt/aigarth && docker compose --env-file /opt/aigarth/.env.production -f infrastructure/docker-compose.production.yml up -d postgres redis identity gateway ann web dashboard`
+- Access: `ssh -i ~/.ssh/aigarth-deploy root@187.124.35.93`. Deploy root is `/opt/aigarth`; the secrets file is `/opt/aigarth/.env.production` (chmod 600). Ship helpers live in `scripts/ship-web-only.ps1` and `scripts/build-web-only.ps1`.
+- The deployed `aigarth/web` image was rebuilt on 2026-12-21 from the build snapshot (see the web build context section below). `/` serves the GROW landing (Phase 31) and the operator marketing landing is at `/home`.
+
+## Web image build context (2026-12-21 — the marketing site went dark)
+
+- **Build the web image from the snapshot, not from the git clone.** `/opt/aigarth-cloud` is a git clone of this repo, and `main` does **not** contain the uncommitted GROW work (`app/grow`, `bpp9000`, `newsletter`). Building the image from the clone produced a different route set: `/grow` returned 404 and the marketing site went dark for about eight minutes. The context that produced the live image is the snapshot `/opt/aigarth/build/bpp-refresh-20261215`. Copy it to a fresh directory per build and build from the copy: `cp -a /opt/aigarth/build/bpp-refresh-20261215 /opt/aigarth/build/web-<date>`.
+- **Diff the route sets before shipping.** A web deploy that drops a route is a 404 in production, not a build error. Compare the routes in the new image against the running one before recreating the container.
+- **Use the `aigarth-builder` buildx instance.** The `default` builder does not share its cache, so a build on the wrong instance is slow but still correct: `docker buildx build --builder aigarth-builder --platform linux/amd64 --build-arg SERVICE=identity -f Dockerfile.service -t aigarth/identity:<tag> --load .`
+- **The snapshot's Dockerfiles are the ones that produced the live image** (node:20). `/opt/aigarth-cloud` carries locally patched node:24 plus toolchain versions. Merging `main` into the clone preserves those patches, but the two trees are not interchangeable: do not build the web image from the clone.
+- **Rollback tags:** the previous image is kept as `aigarth/<app>:rollback-<date>`, so a bad deploy is one `docker tag` plus `docker compose up -d --no-deps --force-recreate <app>` away. That is what the 2026-12-21 rollback used.
+- **Never overwrite the deploy copy of the compose file.** The one on the VPS has drifted from the repo (it carries an extra `hosted-core` service). Back it up, edit the repo copy, and deploy with the repo copy only when the change is compose-wide.
+
 ## Doc path convention (important)
 
 When seeding docs into the tracker (`apps/dashboard/src/lib/repo.ts` `upsertDoc`):
@@ -46,6 +68,30 @@ Three pre-existing tsconfig / package.json bugs blocked every Node service from 
 
 The compose on the VPS ships these fixes. Rebuilding from a fresh local clone without these in place will reproduce the crash-loops.
 
+## Web app build gotchas (2026-11-07 — stale CSS deploy)
+
+- **`Dockerfile.app` MUST NOT reuse the old `next-cache` / `turbo-cache` mount ids.** The 2026-11 deploy shipped an image whose CSS bundle was older than its HTML: the stylesheet had no `.container-wide`, `.justify-self-center` or `.backdrop-blur-xl`, so the header's `grid-cols-[1fr_auto_1fr]` never applied and the logo, nav and "Built on Qubic" badge collapsed on top of each other. The persistent `.next/cache` mount under a fixed id served the old stylesheet. The ids are now `next-cache-v2-${APP}` and `turbo-cache-v2` — do not go back to the v1 ids.
+- **A marketing page's chrome lives in `apps/web/app/(marketing)/layout.tsx`.** That layout renders `MarketingNav`, `MarketingFooter`, `ThemeSelector`, `AssistantWidget`, `GoogleAnalytics` and `AlphaDisclaimer`. If a page shows no nav and no footer, the layout was clobbered — not the CSS.
+- **Root routing is Phase 31:** `/` redirects to `/grow` (the GROW experience, which brings its own `GrowNav`); the operator marketing landing is at **`/home`**. The old image served the marketing landing at `/`; that ended on 2026-11-07.
+- **Deploy path for a web-only change:** build the image on the VPS (the laptop is not the build machine), then `docker tag` + `docker compose up -d --no-deps --force-recreate web`. The previous image is kept as `aigarth/web:rollback-<date>` for one-command rollback.
+- **`next build` fails on Windows at the standalone step.** Compilation and route generation succeed, then `writeStandaloneDirectory` dies with `EPERM: operation not permitted, symlink ...` because `output: "standalone"` copies the traced tree using symlinks that Windows blocks without Developer Mode. This is an environment limit, not a code fault: the app still builds on the VPS (Linux). For local verification use `pnpm --filter @aigarth/web dev` and curl the routes.
+
+## Live data on marketing pages (Next fetch cache)
+
+Any page that shows a *live* number reads a service through the SDK. Next 14 caches `fetch` by default, so an SDK read that looks live is actually served from the fetch cache and keeps returning the first response even after the service changes or dies.
+
+- **Live reads MUST set `cache: "no-store"` on the fetch.** The SDK resource methods do not expose that option, so use the escape hatch: `client.request(path, { method: "GET", cache: "no-store" }, client.services.ann)`. `client.services` is public.
+- **Segment config alone is not enough.** `export const dynamic = "force-dynamic"` on a route handler does not stop the inner fetch from being cached. Only the per-fetch `cache: "no-store"` does.
+- **How to tell a cached read from a real one:** a real failed fetch to a down service takes ~500ms and errors; a cached hit returns in ~5ms. Check `latencyMs` in the response.
+- **Separate the two consumers.** A polled API route wants `no-store` (fresh every request). A page render can leave caching on, because Next revalidates it on the same window and the client takes over on hydration.
+
+## BPP-9000 campaign pages
+
+- `/bpp9000` is the campaign landing page; `/bpp9000/contribute` is the "where to contribute compute by mining" guide. Both live under `apps/web/app/(marketing)/bpp9000/`.
+- **Protocol facts and platform numbers must stay separate.** Documented chain facts (epoch 224, 676 Computors, the 50/50 split) live in `apps/web/lib/bpp9000/campaign.ts` with a source link on each one. Platform numbers (networks published, calls served) are fetched live in `apps/web/lib/bpp9000/live.ts` and served by `apps/web/app/api/public/bpp9000/route.ts`.
+- **Never present a platform number as a chain number.** The counters strip says so in a footnote. A rung on the campaign board is only marked done when a public source says it happened.
+- The live layer never throws. When the ANN service is down it returns `status: "offline"` with empty totals and a note, and the page says the registry did not answer instead of showing a stale number.
+
 ## Auth flow
 
 - Identity service issues JWTs at `/v1/auth/login` and `/v1/auth/signup`
@@ -53,6 +99,8 @@ The compose on the VPS ships these fixes. Rebuilding from a fresh local clone wi
 - Edge middleware (`apps/web/middleware.ts`) guards `/dashboard/*` (redirects to `/login?next=...`) and bounces authed users from `/login` and `/signup` back to `/dashboard`
 - All server-side state changes go through API route handlers, NOT server actions — the `next-flight-action-entry-loader` has stricter import rules and the workspace-package + `.js`-extensions combo breaks it
 - The `aigarth_session` cookie name matches the identity service's own cookie, so SSO works if both share a domain in production
+- **Wallet sign-in accepts only real 64-byte SchnorrQ signatures.** `verifyQubicSignature()` has no unverified path: a signature that is not exactly 64 bytes is rejected in every environment, and there is no opt-in variable and no "paste an address" fallback (GHSA-5hr7-mv78-qhvh). The in-browser vault produces a real signature, so nothing depends on a dev stub.
+- **The identity service needs `NODE_ENV: production` in production.** It is pinned in `infrastructure/docker-compose.production.yml`. Anything that keys off `NODE_ENV` in that service assumes production is set explicitly.
 
 ## SDK resource module pattern
 
