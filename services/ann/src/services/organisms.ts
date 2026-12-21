@@ -120,7 +120,7 @@ export const ListOrganismsSchema = z.object({
   visibility: z.enum(["public", "unlisted", "private"]).optional(),
   kind: z.enum(ORGANISM_KINDS).optional(),
   /** Cursor for descending pagination. The opaque cursor is the row id. */
-  cursor: z.string().uuid().optional(),
+  cursor: z.guid().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });
 

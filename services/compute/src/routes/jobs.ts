@@ -26,7 +26,7 @@ import {
 } from "../services/jobs.js";
 
 const CompleteSchema = z.object({
-  result: z.record(z.unknown()).optional(),
+  result: z.record(z.string(), z.unknown()).optional(),
   errorMessage: z.string().optional(),
 });
 

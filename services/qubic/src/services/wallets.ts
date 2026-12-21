@@ -16,7 +16,7 @@ import { getQubicClient } from "../client/index.js";
 export const LinkWalletSchema = z.object({
   qubicAddress: z.string().regex(/^[A-Z]{60}$/),
   /** Idempotency key from identity.wallet_links. */
-  identityLinkId: z.string().uuid(),
+  identityLinkId: z.guid(),
   network: z.enum(["mainnet", "testnet"]).default("testnet"),
 });
 

@@ -21,7 +21,7 @@ import { uid } from "../lib/ids.js";
 import { logActivity } from "../lib/audit.js";
 
 export const CreateClusterSchema = z.object({
-  regionId: z.string().uuid(),
+  regionId: z.guid(),
   name: z.string().min(2).max(60),
   slug: z
     .string()

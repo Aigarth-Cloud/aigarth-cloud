@@ -17,8 +17,8 @@ import {
 import { logActivity } from "../lib/audit.js";
 
 const UpsertShareSchema = z.object({
-  annId: z.string().uuid(),
-  userId: z.string().uuid(),
+  annId: z.guid(),
+  userId: z.guid(),
   bps: z.number().int().min(0).max(10_000),
   role: z.enum(["creator", "co_creator", "data_provider", "curator", "reviewer"]).default("co_creator"),
   label: z.string().max(120).optional(),
@@ -28,7 +28,7 @@ const ReplaceSharesSchema = z.object({
   shares: z
     .array(
       z.object({
-        userId: z.string().uuid(),
+        userId: z.guid(),
         bps: z.number().int().min(0).max(10_000),
         role: z.enum(["creator", "co_creator", "data_provider", "curator", "reviewer"]).default("co_creator"),
         label: z.string().max(120).optional(),

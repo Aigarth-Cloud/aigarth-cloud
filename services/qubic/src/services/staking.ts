@@ -33,7 +33,7 @@ import { logActivity } from "../lib/audit.js";
 // ---------- Schemas ----------
 
 export const CreateStakeIntentSchema = z.object({
-  walletId: z.string().uuid(),
+  walletId: z.guid(),
   /** The validator address to stake TO. (Qubic stakes go to a specific computor.) */
   receiver: z.string().regex(/^[A-Z]{60}$/),
   /** Amount in QUBIC. */

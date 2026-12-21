@@ -54,7 +54,7 @@ export const QubicInvocationSchema = z
     fee_paid_qubit: z.string().regex(/^\d+$/),
     epoch: z.number().int().nonnegative(),
     nonce: z.string().min(1).max(120),
-    payload: z.record(z.unknown()),
+    payload: z.record(z.string(), z.unknown()),
     signatures: z.object({
       computors: z.array(z.string().regex(/^[a-fA-F0-9]{64}$/)).min(1).max(676),
       sigs: z.array(z.string().regex(/^[a-fA-F0-9]+$/)).min(1).max(676),
@@ -73,7 +73,7 @@ export const QubicResultSchema = z
     invocation_hash: z.string().regex(/^sha256:[a-f0-9]{64}$/),
     work_id: z.string().min(1).max(120),
     status: z.enum(["verified", "disputed", "failed"]),
-    result: z.record(z.unknown()),
+    result: z.record(z.string(), z.unknown()),
     /** Hex-encoded signature over (invocation_hash || work_id || status || result). */
     aigarth_signature: z.string().regex(/^[a-fA-F0-9]+$/),
     aigarth_pubkey: z.string().regex(/^[a-fA-F0-9]+$/),

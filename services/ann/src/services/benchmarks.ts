@@ -16,12 +16,12 @@ import { logActivity } from "../lib/audit.js";
 export type { AnnBenchmark };
 
 export const AddBenchmarkSchema = z.object({
-  versionId: z.string().uuid().optional(),
+  versionId: z.guid().optional(),
   benchmarkName: z.string().min(1).max(120),
   score: z.number().min(0).max(100),
   datasetHash: z.string().max(200).optional(),
   runner: z.string().max(60).default("internal"),
-  metadata: z.record(z.unknown()).default({}),
+  metadata: z.record(z.string(), z.unknown()).default({}),
 });
 
 export async function addBenchmark(

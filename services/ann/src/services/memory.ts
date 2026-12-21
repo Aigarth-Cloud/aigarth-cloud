@@ -97,11 +97,11 @@ export type WriteMemoryInput = z.infer<typeof WriteMemorySchema>;
  */
 export const ListMemoryQuerySchema = z.object({
   kind: z.enum(MEMORY_KINDS, {
-    errorMap: () => ({ message: `kind must be one of: ${MEMORY_KINDS.join(", ")}` }),
+    error: `kind must be one of: ${MEMORY_KINDS.join(", ")}`,
   }),
   since: z.string().datetime().optional(),
   limit: z.coerce.number().int().min(1).max(200).default(50),
-  cursor: z.string().uuid().optional(),
+  cursor: z.guid().optional(),
 });
 
 export type ListMemoryQuery = z.infer<typeof ListMemoryQuerySchema>;

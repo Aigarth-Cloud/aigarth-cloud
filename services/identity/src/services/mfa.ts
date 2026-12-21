@@ -31,7 +31,7 @@ export const TotpEnrollVerifySchema = z.object({
 
 export const TotpVerifySchema = z.object({
   /** The user's id (the route knows this from the JWT, but for a service call we pass it). */
-  userId: z.string().uuid(),
+  userId: z.guid(),
   code: z.string().regex(/^\d{6}$/),
 });
 

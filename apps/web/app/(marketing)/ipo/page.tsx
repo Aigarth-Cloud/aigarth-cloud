@@ -847,12 +847,12 @@ function DonutChart({
   const circumference = 2 * Math.PI * radius;
 
   // The dash offset of each arc is the sum of the percentages before it.
-  // Computed up front: mutating a running total inside the render loop
-  // is a reassignment the React compiler rejects.
-  const offsetBefore = allocations.reduce<number[]>((acc, a, i) => {
-    acc.push(i === 0 ? 0 : acc[i - 1] + allocations[i - 1].pct);
-    return acc;
-  }, []);
+  // Computed up front and immutably: mutating a running total inside the
+  // render loop is a reassignment the React compiler rejects.
+  const arcs = allocations.map((a, i) => ({
+    ...a,
+    offsetBefore: allocations.slice(0, i).reduce((sum, x) => sum + x.pct, 0),
+  }));
 
   const colorMap: Record<string, string> = {
     garden: "hsl(134 50% 50%)",
@@ -873,9 +873,9 @@ function DonutChart({
           stroke="hsl(0 0% 100% / 0.05)"
           strokeWidth={strokeWidth}
         />
-        {allocations.map((a, i) => {
+        {arcs.map((a, i) => {
           const dash = (a.pct / 100) * circumference;
-          const offset = (offsetBefore[i] / 100) * circumference;
+          const offset = (a.offsetBefore / 100) * circumference;
           return (
             <motion.circle
               key={a.name}

@@ -18,7 +18,7 @@ import {
 } from "../services/payouts.js";
 
 const AssembleSchema = z.object({
-  annId: z.string().uuid(),
+  annId: z.guid(),
   periodStart: z.string().datetime(),
   periodEnd: z.string().datetime(),
   totalRevenueQubic: z.string().regex(/^[0-9]+$/),

@@ -47,12 +47,12 @@ export const TrainingJobStatusSchema = z.enum([
 ]);
 
 export const SubmitJobSchema = z.object({
-  ann_id: z.string().uuid(),
-  dataset_id: z.string().uuid(),
-  dataset_version_id: z.string().uuid(),
+  ann_id: z.guid(),
+  dataset_id: z.guid(),
+  dataset_version_id: z.guid(),
   recipe_slug: z.string().min(1).max(120),
   /** Partial hyperparam overrides; merged with the recipe's defaults. */
-  recipe_overrides: z.record(z.unknown()).optional(),
+  recipe_overrides: z.record(z.string(), z.unknown()).optional(),
   /** If true, the worker calls annClient.createVersion on success. */
   auto_publish: z.boolean().optional().default(false),
   /**
@@ -70,9 +70,9 @@ export const ListJobsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
   offset: z.coerce.number().int().min(0).default(0),
   status: TrainingJobStatusSchema.optional(),
-  ann_id: z.string().uuid().optional(),
+  ann_id: z.guid().optional(),
   /** Restrict to jobs submitted by the given user. Optional. */
-  user_id: z.string().uuid().optional(),
+  user_id: z.guid().optional(),
   sort: z.enum(["newest", "oldest"]).default("newest"),
 });
 export type ListJobsQuery = z.infer<typeof ListJobsQuerySchema>;

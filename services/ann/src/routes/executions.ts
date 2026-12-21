@@ -43,7 +43,7 @@ const ExecuteInputSchema = z
     version: z.string().regex(/^v\d+\.\d+\.\d+$/),
     target: ExecutionTargetSchema,
     request_id: z.string().min(1).max(120),
-    input: z.record(z.unknown()),
+    input: z.record(z.string(), z.unknown()),
     parameters: z
       .object({
         timeout_ms: z.coerce.number().int().min(1_000).max(600_000).optional(),

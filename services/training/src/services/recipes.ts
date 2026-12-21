@@ -103,7 +103,7 @@ const HYPERPARAM_SCHEMAS: Record<TrainingRecipeKind, z.ZodTypeAny> = {
  * hyperparam keys — the actual per-kind validation runs in
  * `resolveRecipe` once the recipe kind is known.
  */
-export const RecipeOverrideSchema = z.record(z.unknown());
+export const RecipeOverrideSchema = z.record(z.string(), z.unknown());
 
 export type RecipeOverride = z.infer<typeof RecipeOverrideSchema>;
 

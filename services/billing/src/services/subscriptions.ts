@@ -31,7 +31,7 @@ export type { Subscription };
 export const SubscribeSchema = z.object({
   planId: z.string().min(1).max(60),
   paymentMethod: z.enum(["qubic", "credits", "fiat"]).default("qubic"),
-  qubicWalletId: z.string().uuid().optional(),
+  qubicWalletId: z.guid().optional(),
   trial: z.boolean().optional().default(false),
 });
 

@@ -47,7 +47,7 @@ export const UpsertRetrainConfigSchema = z.object({
   outcomeFloor: z.number().int().min(0).optional(),
   /** ≥ 0. Default 168. */
   cooldownHours: z.number().int().min(0).optional(),
-  preferredDatasetVersionId: z.string().uuid().nullable().optional(),
+  preferredDatasetVersionId: z.guid().nullable().optional(),
   notifyMode: z.enum(["log", "email", "slack", "webhook"]).optional(),
 });
 export type UpsertRetrainConfigInput = z.infer<typeof UpsertRetrainConfigSchema>;

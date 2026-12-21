@@ -22,11 +22,11 @@ import { getDb } from "../db/index.js";
 import { tissueUsageEvents } from "../db/schema.js";
 
 export const TissueUsageEventSchema = z.object({
-  userId: z.string().uuid(),
-  orgId: z.string().uuid().optional(),
+  userId: z.guid(),
+  orgId: z.guid().optional(),
   tissueSlug: z.string().min(1).max(120),
   tissueVersion: z.string().min(1).max(40),
-  tissueListingId: z.string().uuid().optional(),
+  tissueListingId: z.guid().optional(),
   state: z.union([z.literal(-1), z.literal(0), z.literal(1)]),
   costQubic: z.string().regex(/^\d+$/),
   requestId: z.string().min(1).max(120),

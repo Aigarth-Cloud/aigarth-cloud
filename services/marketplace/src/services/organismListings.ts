@@ -55,7 +55,7 @@ export const CreateOrganismListingSchema = z.object({
   pricePerForkQubic: z.string().regex(/^\d+$/),
   access: z.enum(["open", "licensed"]).default("open"),
   visibility: z.enum(["public", "unlisted"]).default("public"),
-  orgId: z.string().uuid().optional(),
+  orgId: z.guid().optional(),
   sellerName: z.string().min(1).max(120).optional(),
 });
 
@@ -76,7 +76,7 @@ export const ListOrganismListingsQuerySchema = z.object({
     .enum(["draft", "active", "paused", "sold_out", "closed"])
     .default("active"),
   visibility: z.enum(["public", "unlisted"]).optional(),
-  seller: z.string().uuid().optional(),
+  seller: z.guid().optional(),
   organismSlug: z.string().max(120).optional(),
   organismKind: z
     .enum(["researcher", "optimizer", "predictor", "synthetist", "custom"])

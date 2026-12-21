@@ -22,7 +22,7 @@ export type { Bid };
 
 export const PlaceBidSchema = z.object({
   amountQubic: z.string().regex(/^\d+$/),
-  orgId: z.string().uuid().optional(),
+  orgId: z.guid().optional(),
   bidderName: z.string().min(1).max(120).optional(),
 });
 

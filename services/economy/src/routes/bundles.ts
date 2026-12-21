@@ -25,9 +25,9 @@ import {
 import { logActivity } from "../lib/audit.js";
 
 const CreateBundleSchema = z.object({
-  listingId: z.string().uuid(),
+  listingId: z.guid(),
   kind: z.enum(["collection", "starter_pack", "curated"]).default("collection"),
-  annIds: z.array(z.string().uuid()).min(1).max(64),
+  annIds: z.array(z.guid()).min(1).max(64),
   bundlePriceQubic: z.string().regex(/^[0-9]+$/),
   discountBps: z.number().int().min(0).max(10_000).default(0),
   notes: z.string().max(2_000).optional(),

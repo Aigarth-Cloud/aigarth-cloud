@@ -38,7 +38,7 @@ export const SchemaShapeSchema = z
     /** JSON-Schema "required" list. */
     required: z.array(z.string()).optional(),
     /** JSON-Schema "properties" object. */
-    properties: z.record(z.unknown()).optional(),
+    properties: z.record(z.string(), z.unknown()).optional(),
   })
   .strict();
 
@@ -51,7 +51,7 @@ export const BenchmarkSpecSchema = z
     /** Hash of the dataset used, for reproducibility. */
     datasetHash: z.string().optional(),
     /** Optional metadata. */
-    metadata: z.record(z.unknown()).optional(),
+    metadata: z.record(z.string(), z.unknown()).optional(),
   })
   .strict();
 

@@ -26,7 +26,7 @@ export const GrantCreditSchema = z.object({
   kind: z.enum(["grant", "promo", "refund", "earned", "referral"]).default("grant"),
   amountQubic: z.string().regex(/^\d+$/, "amount must be a positive integer string"),
   source: z.string().min(1).max(200),
-  couponId: z.string().uuid().optional(),
+  couponId: z.guid().optional(),
   expiresAt: z.coerce.date().optional(),
 });
 

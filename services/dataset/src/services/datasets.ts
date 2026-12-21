@@ -55,7 +55,7 @@ export const CreateDatasetSchema = z.object({
   license: DatasetLicenseSchema.default("open"),
   source: z.string().max(500).optional(),
   status: DatasetStatusSchema.default("private"),
-  owner_org_id: z.string().uuid().optional(),
+  owner_org_id: z.guid().optional(),
 });
 export type CreateDatasetInput = z.infer<typeof CreateDatasetSchema>;
 
@@ -73,7 +73,7 @@ export const ListDatasetsQuerySchema = z.object({
   kind: DatasetKindSchema.optional(),
   license: DatasetLicenseSchema.optional(),
   status: DatasetStatusSchema.optional(),
-  owner: z.string().uuid().optional(),
+  owner: z.guid().optional(),
   search: z.string().min(1).max(120).optional(),
   sort: z.enum(["newest", "oldest", "name"]).default("newest"),
 });
