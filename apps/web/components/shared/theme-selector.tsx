@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Palette, Sun, Moon, Check, Sparkles, X } from "lucide-react";
+import { Palette, Sun, Moon, Check, Sparkles, X, Sprout, Wrench } from "lucide-react";
 import { Button } from "@aigarth/ui";
 import { cn } from "@aigarth/utils";
 import {
@@ -14,6 +14,8 @@ import {
   type BrandId,
   type ModeId,
 } from "@aigarth/utils/theme";
+import { useExperience } from "@/lib/grow/use-experience";
+import { logEvent } from "@/lib/grow/observability";
 
 const STORAGE_BRAND = STORAGE_KEY_BRAND;
 const STORAGE_MODE = STORAGE_KEY_MODE;
@@ -23,6 +25,7 @@ export function ThemeSelector() {
   const [brand, setBrand] = React.useState<BrandId>(DEFAULT_BRAND);
   const [mode, setMode] = React.useState<ModeId>(DEFAULT_MODE);
   const [mounted, setMounted] = React.useState(false);
+  const experience = useExperience();
 
   // Load preferences on mount
   React.useEffect(() => {
@@ -53,6 +56,11 @@ export function ThemeSelector() {
   }, [brand, mode, mounted]);
 
   const active = BRANDS.find((b) => b.id === brand)!;
+
+  const switchExperience = (next: "grow" | "build") => {
+    experience.setMode(next);
+    logEvent("mode_switch", { from: experience.mode, to: next });
+  };
 
   return (
     <>
@@ -108,6 +116,30 @@ export function ThemeSelector() {
             </div>
 
             <div className="p-4 space-y-5">
+              {/* Experience mode (Grow / Build) */}
+              <div>
+                <div className="mb-2.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Experience
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <ModeButton
+                    icon={Sprout}
+                    label="Grow"
+                    active={experience.mode === "grow"}
+                    onClick={() => switchExperience("grow")}
+                  />
+                  <ModeButton
+                    icon={Wrench}
+                    label="Build"
+                    active={experience.mode === "build"}
+                    onClick={() => switchExperience("build")}
+                  />
+                </div>
+                <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                  Grow is for creating intelligences. Build is the full developer platform.
+                </p>
+              </div>
+
               {/* Brand */}
               <div>
                 <div className="mb-2.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">

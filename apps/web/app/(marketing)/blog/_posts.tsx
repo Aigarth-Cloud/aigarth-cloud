@@ -1781,7 +1781,7 @@ const post8: Post = {
         </CheckBullet>
         <CheckBullet>
           <strong>packages/oc-processor</strong>: the new
-          package — types, canonicalisation, signature
+          package: types, canonicalisation, signature
           verify, rate limit, circuit breaker, result
           signer, work-runtime integration, registry, the
           full pipeline.
@@ -1862,10 +1862,155 @@ const post8: Post = {
 };
 
 // ---------------------------------------------------------------------------
+// Post 9: x402 paid calls, QUBIC mainnet (Phase 30)
+// ---------------------------------------------------------------------------
+
+const post9: Post = {
+  slug: "x402-paid-calls-are-live",
+  title: "x402 paid calls are live: agents pay per request in QUBIC",
+  excerpt:
+    "The gateway now accepts HTTP 402 Payment Required as an auth path alongside API keys. AI agents can call our OpenAI-compatible API with a signed Qubic tx instead of a key.",
+  category: "Engineering",
+  author: "Aigarth Cloud Team",
+  date: "2026-09-22",
+  readTime: "6 min read",
+  Body: () => (
+    <article>
+      <p className={LABEL_CLASS}>
+        PHASE 30 — ENGINEERING NOTE
+      </p>
+      <h2 className={H2_CLASS}>
+        API keys are the wrong tool for autonomous agents.
+      </h2>
+      <Para>
+        For a human running a server, an API key is fine. You can
+        store it somewhere safe, rotate it on a schedule, revoke it
+        when a contractor leaves. For an AI agent calling our
+        gateway a thousand times an hour, with no human in the
+        loop, a shared secret is a misfit. The agent has to manage
+        it, pass it across every call, and trust the storage on
+        every hop.
+      </Para>
+      <Para>
+        Today we ship a different auth path: the open x402 (HTTP
+        402) protocol, settled in QUBIC on Qubic mainnet. The
+        wallet is the identity. The chain is the audit log. No API
+        key, no signup, no card on file.
+      </Para>
+
+      <h3 className={H3_CLASS}>What changed</h3>
+      <Para>
+        The gateway now recognises three auth paths on every paid
+        route: JWT, gateway API key (<code>ak_live_…</code>), and
+        an x402 payment envelope in an <code>X-PAYMENT</code>{" "}
+        header. The protocol is opt-in: a request without a Bearer
+        that includes a valid <code>X-PAYMENT</code> runs as x402.
+      </Para>
+      <ul className={UL_CLASS}>
+        <CheckBullet>
+          The gateway returns <code>HTTP 402</code> with a
+          structured <code>WWW-Authenticate: X402</code> header.
+        </CheckBullet>
+        <CheckBullet>
+          The challenge body carries the cost in QUBIC, the
+          recipient address, and a single-use nonce.
+        </CheckBullet>
+        <CheckBullet>
+          The agent signs a Qubic tx and retries with proof of
+          payment in the <code>X-PAYMENT</code> header.
+        </CheckBullet>
+        <CheckBullet>
+          A successful retry returns the response with an
+          {" "}<code>X-PAYMENT-RESPONSE</code> receipt header.
+        </CheckBullet>
+      </ul>
+
+      <h3 className={H3_CLASS}>Why QUBIC, not USDT, for v1</h3>
+      <Para>
+        QUBIC is the currency that compute providers on Aigarth
+        already earn when they serve work. Adding a stablecoin rail
+        is straightforward when the protocol is in place, but
+        shipping the protocol first against the currency the
+        network already understands closes the loop without an FX
+        step. USDT and USDC slot in next, behind the same scheme
+        dispatcher, with no protocol change.
+      </Para>
+
+      <h3 className={H3_CLASS}>How an agent integrates</h3>
+      <Para>
+        The new <code>@aigarth/sdk/x402</code> entry point handles
+        the 402 dance on the caller&rsquo;s behalf:
+      </Para>
+      <pre className="mt-6 overflow-x-auto rounded-2xl border bg-card p-4 text-sm leading-relaxed">
+        <code>{`import { payAndCall, QubicSigner } from "@aigarth/sdk/x402";
+
+const signer = await QubicSigner.fromEnv("QUBIC_MNEMONIC");
+
+const { body, receipt } = await payAndCall(
+  {
+    gatewayURL: "https://api.aigarth.cloud",
+    method: "POST",
+    resource: "/v1/chat/completions",
+    body: {
+      model: "aigarth-meridian-1",
+      messages: [{ role: "user", content: "Hello" }],
+    },
+  },
+  signer,
+);`}</code>
+      </pre>
+      <Para>
+        That call returns the chat completion, plus the on-chain
+        receipt: a paymentId, a txHash, the settlement timestamp,
+        and a link to claim those receipts into a full account
+        later if the user wants one.
+      </Para>
+
+      <h3 className={H3_CLASS}>Accountless by design</h3>
+      <Para>
+        A wallet is the identity. The first x402 payment from a new
+        Qubic address creates a shadow user keyed by the address.
+        The dashboard&rsquo;s existing usage history keeps working
+        because <code>gateway_requests.user_id</code> is just the
+        shadow UUID. When the user signs up later and links the
+        same wallet, the receipts fold into the new account in a
+        single transaction.
+      </Para>
+
+      <h3 className={H3_CLASS}>What ships next</h3>
+      <Para>
+        USDC on Base and USDT on Ethereum + Polygon go in next,
+        using the same envelope. The Qubic transaction broadcast
+        inside the SDK reference signer is wired against our own
+        services/qubic tx-monitor once the Qubic K12 signature
+        integration lands. Refunds for over-payment ship in a
+        follow-up. The protocol is the part that sticks: every
+        future rail plugs into the same scheme modules under
+        {" "}<code>lib/x402/schemes/</code>.
+      </Para>
+
+      <div className="mt-12 flex flex-wrap items-center gap-3">
+        <Link href="/use-cases/x402-payments">
+          <Button size="lg" className="gap-1.5">
+            See the use case
+            <ArrowRight className="h-4 w-4" />
+          </Button>
+        </Link>
+        <Link href="/docs">
+          <Button size="lg" variant="outline">
+            Read the docs
+          </Button>
+        </Link>
+      </div>
+    </article>
+  ),
+};
+
+// ---------------------------------------------------------------------------
 // Exports
 // ---------------------------------------------------------------------------
 
-export const POSTS: Post[] = [post1, post2, post3, post4, post5, post6, post7, post8];
+export const POSTS: Post[] = [post1, post2, post3, post4, post5, post6, post7, post8, post9];
 
 export const POSTS_BY_SLUG: Record<string, Post> = Object.fromEntries(
   POSTS.map((p) => [p.slug, p]),

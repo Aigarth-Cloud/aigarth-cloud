@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ArrowLeft, Cpu, GitBranch, ShieldCheck } from "lucide-react";
 import { Badge } from "@aigarth/ui";
 import { getAigarth } from "@/lib/server/aigarth";
@@ -10,6 +11,30 @@ export const runtime = "nodejs";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const params = await props.params;
+  const annBase = process.env.AIGARTH_ANN_URL ?? "http://ann:7006";
+  try {
+    const res = await fetch(`${annBase}/v1/anns/${encodeURIComponent(params.slug)}`, {
+      headers: { host: "aigarth.cloud" },
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return { title: "ANN: Aigarth" };
+    const ann = (await res.json()) as { name?: string; tagline?: string; description?: string };
+    const name = ann.name || "ANN";
+    const desc = (ann.tagline || ann.description || `Run ${name} on the Aigarth network.`).slice(0, 200);
+    return {
+      title: `${name}: Aigarth ANN Marketplace`,
+      description: desc,
+      alternates: { canonical: `/anns/${params.slug}` },
+      openGraph: { title: `${name}: Aigarth ANN`, description: desc, url: `/anns/${params.slug}` },
+      twitter: { card: "summary_large_image", title: name, description: desc },
+    };
+  } catch {
+    return { title: "ANN: Aigarth" };
+  }
 }
 
 /**
@@ -112,7 +137,7 @@ export default async function AnnDetailPage(props: PageProps) {
             <div>
               <Badge variant="glow" className="mb-4">
                 <Cpu className="h-3 w-3" />
-                Phase 29 — Execution Router enabled
+                Phase 29: Execution Router enabled
               </Badge>
               <h1 className="font-display text-4xl font-medium leading-tight tracking-tight md:text-5xl">
                 {name}

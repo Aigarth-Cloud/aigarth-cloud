@@ -15,6 +15,7 @@ import type { Metadata, Viewport } from "next";
 // launch; revisit in Phase 29.
 export const dynamic = "force-dynamic";
 
+import Script from "next/script";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -88,12 +89,24 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const plausibleDomain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN;
   return (
     <html
       lang="en"
       suppressHydrationWarning
       data-brand="garden"
+      data-experience="grow"
     >
+      <head>
+        {plausibleDomain ? (
+          <Script
+            defer
+            data-domain={plausibleDomain}
+            src="https://plausible.io/js/script.js"
+            strategy="afterInteractive"
+          />
+        ) : null}
+      </head>
       <body className="font-sans antialiased">
         <Providers>{children}</Providers>
       </body>

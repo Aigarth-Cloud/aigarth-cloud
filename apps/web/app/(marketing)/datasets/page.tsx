@@ -169,7 +169,7 @@ export default async function DatasetsCatalogPage(
             <Database className="mx-auto h-8 w-8 text-muted-foreground" />
             <h2 className="mt-4 text-lg font-semibold">No public datasets yet</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-              The catalog is empty. Be the first — upload a dataset, mark it
+              The catalog is empty. Be the first. Upload a dataset, mark it
               public, and it appears here. Every trained ANN that references it
               attributes your work.
             </p>

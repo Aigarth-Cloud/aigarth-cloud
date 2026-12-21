@@ -7,6 +7,14 @@
  * Brand switching: <html data-brand="garden | qubic" class="dark">
  *   - data-brand switches the color palette (--primary, --background, etc.)
  *   - .dark switches between light and dark mode
+ *
+ * Experience switching: <html data-experience="grow | build">
+ *   - data-experience="grow" applies the GROW surface (deep substrate,
+ *     luminous nodes, biological accents) — see "GROW theme tokens" below.
+ *   - data-experience="build" is the default operator surface (no overrides).
+ *   - The attribute is set by apps/web/lib/grow/use-experience.ts after
+ *     hydration; SSR renders with the default ("grow") and the client
+ *     effect may override.
  *   - ThemeSelector (apps/web/components/shared) does this for you.
  */
 
@@ -34,6 +42,117 @@
     "Liberation Mono", monospace;
   --font-serif: Georgia, "Times New Roman", Times, serif;
   --font-display: var(--font-sans);
+}
+
+/* ---- GROW theme tokens --------------------------------------------------
+ *
+ * The GROW experience is a thin visual layer over the same @aigarth/ui
+ * primitives. We only override *colors* and a few spacing constants; we
+ * don't replace the underlying components. The palette is:
+ *
+ *   substrate   : deep, neutral, very dark in dark mode, paper-warm in light
+ *   luminous    : a soft teal-green that reads as "a small light, alive"
+ *   bio         : a restrained biological accent (the same hue family as
+ *                 the existing Garden brand, but cooler so the GROW surface
+ *                 doesn't feel like the operator dashboard)
+ *   mutation    : a warm amber for "something just changed" moments
+ *   technical   : neutral grey for the technical disclosure
+ *
+ * The tokens are read by the GROW components via Tailwind arbitrary values
+ * (`bg-grow-substrate`, `text-grow-bio`, etc.) and by raw CSS via
+ * `var(--grow-substrate)`.
+ */
+
+:root,
+[data-experience="grow"] {
+  /* substrate (background, cards) */
+  --grow-substrate: 220 14% 7%;          /* near-black, slight cool */
+  --grow-substrate-2: 220 14% 11%;
+  --grow-card: 220 14% 9%;
+  --grow-card-2: 220 14% 13%;
+  --grow-border: 220 10% 22%;
+
+  /* luminous (primary, accents) */
+  --grow-bio: 152 50% 55%;               /* biological teal-green */
+  --grow-bio-2: 152 40% 70%;
+  --grow-luminous: 174 70% 60%;          /* electric teal, the "alive" colour */
+  --grow-luminous-soft: 174 60% 30%;
+
+  /* mutation (events, warnings, "something just changed") */
+  --grow-mutation: 36 90% 65%;           /* warm amber */
+  --grow-mutation-soft: 36 60% 30%;
+
+  /* technical (progressive-disclosure UI) */
+  --grow-tech: 220 10% 60%;
+  --grow-tech-2: 220 10% 40%;
+  --grow-tech-fg: 220 10% 88%;
+
+  /* text */
+  --grow-fg: 220 14% 95%;
+  --grow-fg-soft: 220 10% 70%;
+  --grow-fg-dim: 220 10% 50%;
+}
+
+[data-experience="grow"].light,
+[data-experience="grow"] .light,
+:root[data-experience="grow"][data-mode="light"] {
+  --grow-substrate: 38 30% 96%;         /* paper-warm */
+  --grow-substrate-2: 38 25% 92%;
+  --grow-card: 0 0% 100%;
+  --grow-card-2: 38 20% 96%;
+  --grow-border: 38 12% 80%;
+  --grow-bio: 152 55% 38%;
+  --grow-bio-2: 152 50% 28%;
+  --grow-luminous: 174 70% 38%;
+  --grow-luminous-soft: 174 50% 80%;
+  --grow-mutation: 28 90% 48%;
+  --grow-mutation-soft: 36 80% 88%;
+  --grow-tech: 220 12% 40%;
+  --grow-tech-2: 220 10% 60%;
+  --grow-tech-fg: 220 14% 18%;
+  --grow-fg: 220 14% 12%;
+  --grow-fg-soft: 220 10% 30%;
+  --grow-fg-dim: 220 10% 50%;
+}
+
+/* The GROW surface hides the operator dashboard chrome (the
+ * DashboardNav, the topbar, the theme-selector button) and replaces
+ * it with its own minimal nav. Apply to any element under
+ * data-experience="grow" — the routes in apps/web/app/grow/* set
+ * this on their root <main>. */
+[data-experience="grow"] .grow-hide-on-grow,
+.grow-surface .grow-hide-on-grow {
+  display: none !important;
+}
+
+/* The "preparing" pulse used while the engine loads. Reduced-motion
+ * aware: if the user has the OS preference set, fall back to a flat
+ * border. */
+@keyframes grow-pulse {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 1; }
+}
+.grow-pulse {
+  animation: grow-pulse 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .grow-pulse {
+    animation: none;
+    opacity: 0.85;
+  }
+}
+
+/* The "evolution" sweep used by the visualizer. Also reduced-motion
+ * aware. */
+@keyframes grow-sweep {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grow-sweep {
+    animation: none !important;
+    opacity: 0;
+  }
 }
 
 /* App-level overrides go here. Keep the design system source clean. */

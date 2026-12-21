@@ -9,6 +9,7 @@
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import {
   Database,
   ArrowRight,
@@ -22,6 +23,30 @@ import {
 } from "lucide-react";
 import { Badge, Button } from "@aigarth/ui";
 import { getAigarthPublic } from "@/lib/server/aigarth-public";
+
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
+  const base = process.env.AIGARTH_DATASET_URL ?? "http://dataset:7009";
+  try {
+    const res = await fetch(`${base}/v1/datasets/${encodeURIComponent(params.slug)}`, {
+      headers: { host: "aigarth.cloud" },
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return { title: "Dataset: Aigarth" };
+    const ds = (await res.json()) as { name?: string; description?: string | null; kind?: string; license?: string };
+    const name = ds.name || "Dataset";
+    const desc = (ds.description || `${name} on the Aigarth dataset catalog.`).slice(0, 200);
+    return {
+      title: `${name}: Aigarth Public Datasets`,
+      description: desc,
+      alternates: { canonical: `/datasets/${params.slug}` },
+      openGraph: { title: `${name}: Aigarth Dataset`, description: desc, url: `/datasets/${params.slug}` },
+      twitter: { card: "summary_large_image", title: name, description: desc },
+    };
+  } catch {
+    return { title: "Dataset: Aigarth" };
+  }
+}
 
 interface RawDataset {
   id: string;

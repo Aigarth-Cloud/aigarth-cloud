@@ -1,33 +1,22 @@
-"use client";
+import type { Metadata } from "next";
 
-import * as React from "react";
+export const metadata: Metadata = {
+  title: "Built on Qubic",
+  description:
+    "Aigarth Cloud runs on Qubic. The stake, the network, the chain mechanics, and why Useful Proof of Work matters.",
+  alternates: { canonical: "/lp-qubic" },
+  openGraph: {
+    title: "Aigarth on Qubic",
+    description: "Stake, network, chain mechanics, and Useful Proof of Work.",
+    url: "/lp-qubic",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Aigarth on Qubic",
+    description: "Stake, network, chain mechanics.",
+  },
+};
 
-/**
- * Layout wrapper for the Qubic-themed landing page.
- *
- * Forces `data-brand="qubic"` on the <html> element so the Qubic palette
- * is rendered for this route. Preserves the user's light/dark preference
- * (from next-themes / the floating theme selector): does NOT force dark.
- *
- * On unmount we restore whatever brand was active before so leaving this
- * route doesn't clobber the user's saved preference.
- */
-export default function QubicLandingLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  React.useEffect(() => {
-    const root = document.documentElement;
-    const prevBrand = root.dataset.brand;
-
-    root.dataset.brand = "qubic";
-
-    return () => {
-      if (prevBrand) root.dataset.brand = prevBrand;
-      else delete root.dataset.brand;
-    };
-  }, []);
-
-  return <>{children}</>;
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return children;
 }

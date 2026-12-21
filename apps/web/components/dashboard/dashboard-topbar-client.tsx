@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Search, Bell, Plus, Sun, Moon, LogOut, User as UserIcon, Wallet } from "lucide-react";
+import { Search, Bell, Plus, Sun, Moon, LogOut, User as UserIcon, Wallet, Sprout } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Button } from "@aigarth/ui";
 import { cn } from "@aigarth/utils";
@@ -68,6 +68,14 @@ export function DashboardTopbarClient({
       </button>
 
       <div className="flex items-center gap-2">
+        <Link
+          href="/grow"
+          className="inline-flex h-9 items-center gap-1.5 rounded-md border border-garden-500/40 bg-garden-500/10 px-3 text-xs font-medium text-garden-700 transition-colors hover:bg-garden-500/20 dark:text-garden-400"
+          title="Switch to Grow mode"
+        >
+          <Sprout className="h-3.5 w-3.5" />
+          Grow
+        </Link>
         <Link href="/dashboard/api-keys">
           <Button size="sm" className="gap-1.5">
             <Plus className="h-3.5 w-3.5" />

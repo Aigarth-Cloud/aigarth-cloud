@@ -51,9 +51,16 @@ RUN --mount=type=cache,target=/pnpm/store,id=pnpm-store \
 
 # Build the app and its workspace deps. next.config.mjs sets output: "standalone"
 # so this produces apps/<app>/.next/standalone/
+#
+# The `next-cache-v2` / `turbo-cache-v2` ids are deliberate: the original
+# `next-cache` / `turbo-cache` mounts served a STALE CSS bundle on the 2026-11
+# deploy — the shipped stylesheet was older than the shipped HTML, so the
+# header's `container-wide` / `grid-cols-[1fr_auto_1fr]` rules were missing
+# and the whole nav collapsed into one overlapping column. Bumping the ids
+# forces a clean CSS + app build. Do not reuse the old ids.
 RUN --mount=type=cache,target=/pnpm/store,id=pnpm-store \
-    --mount=type=cache,target=/repo/.turbo,id=turbo-cache \
-    --mount=type=cache,target=/repo/apps/${APP}/.next/cache,id=next-cache \
+    --mount=type=cache,target=/repo/.turbo,id=turbo-cache-v2 \
+    --mount=type=cache,target=/repo/apps/${APP}/.next/cache,id=next-cache-v2-${APP} \
     pnpm --filter @aigarth/${APP}... build
 
 # Standalone output is sufficient on its own for runtime. Static and public
