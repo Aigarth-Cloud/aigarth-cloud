@@ -21,4 +21,14 @@ allowBuilds:
   unrs-resolver: true
 
 overrides:
-  zod: "~3.23.8"
+  # zod 3.25.x is the last v3 line. It is API-compatible with 3.23 for
+  # everything the services use, and it ships the `zod/v4` subpath that
+  # eslint-plugin-react-hooks@7 (via eslint-config-next@16) imports.
+  # Pinning below 3.25 breaks the ESLint flat config.
+  zod: "~3.25.76"
+
+  # eslint-import-resolver-typescript 3.x pulls unrs-resolver 1.12, whose
+  # wasm32-wasi optional binding asks for @emnapi/core 2.0.0-alpha.3 while
+  # resolving 1.10.0. The 4.x line moves to unrs-resolver 1.13, which
+  # matches its peers.
+  eslint-import-resolver-typescript: "^4.4.6"
