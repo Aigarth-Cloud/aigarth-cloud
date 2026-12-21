@@ -13,6 +13,7 @@
 
 import { Badge, Card, CardContent, CardHeader, CardTitle } from "@aigarth/ui";
 import type { DashboardTissue, DashboardTissueDecision } from "@/lib/tissues";
+import * as React from "react";
 
 interface Props {
   tissues: DashboardTissue[];
@@ -39,9 +40,18 @@ function fmtConfidence(v: number): string {
 
 export function TissuesHistoryView({ tissues, decisions }: Props) {
   const totalDecisions = tissues.reduce((acc, t) => acc + t.totalDecisions, 0);
-  const last24h = decisions.filter(
-    (d) => Date.now() - new Date(d.createdAt).getTime() < 24 * 3600 * 1000,
-  ).length;
+  // The current time is read in an effect rather than during render:
+  // the server and the browser would otherwise compute different cutoffs
+  // and the hydrated markup would not match.
+  const [now, setNow] = React.useState<number | null>(null);
+  React.useEffect(() => {
+    setNow(Date.now());
+  }, []);
+  const last24h = now
+    ? decisions.filter(
+        (d) => now - new Date(d.createdAt).getTime() < 24 * 3600 * 1000,
+      ).length
+    : 0;
 
   return (
     <div className="space-y-6 p-6">

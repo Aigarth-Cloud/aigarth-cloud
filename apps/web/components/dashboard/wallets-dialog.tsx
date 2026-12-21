@@ -289,7 +289,7 @@ export function WalletsDialog({ open, onOpenChange, activeAddressPrefix }: Walle
                           >
                             <AlertCircle className="h-3.5 w-3.5 shrink-0 text-destructive" />
                             <span className="flex-1 text-destructive">
-                              Unlink this wallet? You'll need its seed to sign in again.
+                              Unlink this wallet? You&#39;ll need its seed to sign in again.
                             </span>
                             <Button
                               type="button"
@@ -359,7 +359,7 @@ export function WalletsDialog({ open, onOpenChange, activeAddressPrefix }: Walle
                 </div>
                 <DialogTitle>Link another wallet</DialogTitle>
                 <DialogDescription>
-                  Paste the new wallet's 60-character address and its
+                  Paste the new wallet&#39;s 60-character address and its
                   55-character seed. We sign a nonce to prove ownership
                   and link it to this account.
                 </DialogDescription>

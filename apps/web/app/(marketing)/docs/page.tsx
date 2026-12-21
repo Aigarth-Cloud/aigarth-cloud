@@ -115,7 +115,7 @@ export default function DocsPage() {
       <section className="py-20 md:py-28">
         <div className="container-narrow text-center">
           <h2 className="text-balance font-display text-4xl font-medium leading-[1.1] tracking-tight md:text-5xl">
-            Can't find what you need?
+            Can&#39;t find what you need?
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-pretty text-lg text-muted-foreground">
             Ask the developer community on Discord, or open an issue on GitHub.

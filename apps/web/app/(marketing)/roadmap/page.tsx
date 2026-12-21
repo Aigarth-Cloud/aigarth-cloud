@@ -331,9 +331,9 @@ export default function RoadmapPage() {
               Federated workers
             </h3>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              Workers that run in your own environment, on a partner's
+              Workers that run in your own environment, on a partner&#39;s
               network, or on a peer device. Cross-deployment reputation
-              is the open question: how does a worker's standing in one
+              is the open question: how does a worker&#39;s standing in one
               network translate to another?
             </p>
             <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
@@ -368,7 +368,7 @@ export default function RoadmapPage() {
               When do we move from replication + challenge + reputation
               to TEE or ZK? By volume, by value, by adversarial rate, or
               by a manual decision? The trigger changes the guarantee
-              behind the "verified" label, so it matters.
+              behind the &quot;verified&quot; label, so it matters.
             </p>
             <Badge variant="outline" className="mt-3 text-[10px]">ADR 006 §12 OQ 1</Badge>
           </div>

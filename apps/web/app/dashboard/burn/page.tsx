@@ -2,6 +2,7 @@
 
 import { PageHeader } from "@/components/dashboard/page-header";
 import { Flame } from "lucide-react";
+import { seededRange, seededUnit } from "@/lib/random";
 
 export default function BurnPage() {
   return (
@@ -38,12 +39,12 @@ export default function BurnPage() {
               <div className="flex-1">
                 <div className="text-sm font-medium">Protocol fee burn</div>
                 <div className="font-mono text-xs text-muted-foreground">
-                  0x4f2a9c1a8a12{i}b8214d2e...{Math.random().toString(36).substring(2, 8)}
+                  0x4f2a9c1a8a12{i}b8214d2e...{seededUnit(i * 7 + 3).toString(36).substring(2, 8)}
                 </div>
               </div>
               <div className="text-right">
                 <div className="font-mono text-sm text-orange-500">
-                  −{(5000 + Math.random() * 3000).toFixed(0)} QUBIC
+                  −{(5000 + seededRange(i * 13 + 5, 0, 3000)).toFixed(0)} QUBIC
                 </div>
                 <div className="text-xs text-muted-foreground">{i + 1}h ago</div>
               </div>

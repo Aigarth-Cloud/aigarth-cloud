@@ -53,14 +53,14 @@ interface RawVersion {
   created_at: string;
 }
 
-function iconForKind(kind?: string) {
+function iconForKind(kind: string | undefined, className: string) {
   switch (kind) {
-    case "tabular":     return BarChart3;
-    case "text":        return FileText;
-    case "image":       return ImageIcon;
-    case "audio":       return Mic;
-    case "time_series": return Layers;
-    default:            return Database;
+    case "tabular":     return <BarChart3 className={className} />;
+    case "text":        return <FileText className={className} />;
+    case "image":       return <ImageIcon className={className} />;
+    case "audio":       return <Mic className={className} />;
+    case "time_series": return <Layers className={className} />;
+    default:            return <Database className={className} />;
   }
 }
 
@@ -99,7 +99,6 @@ export default async function DatasetDetailPage(
   }));
   const versions = (versionsRes.data as unknown as RawVersion[]) ?? [];
   const latest = versions[0];
-  const Icon = iconForKind(d.kind);
 
   return (
     <main className="min-h-screen bg-background">
@@ -113,7 +112,7 @@ export default async function DatasetDetailPage(
           </Link>
           <div className="mt-4 flex items-start gap-4">
             <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-garden-500/10 text-garden-600 dark:text-garden-400">
-              <Icon className="h-6 w-6" />
+              {iconForKind(d.kind, "h-6 w-6")}
             </div>
             <div className="min-w-0 flex-1">
               <h1 className="text-balance font-display text-3xl font-medium leading-[1.1] tracking-tight md:text-4xl">

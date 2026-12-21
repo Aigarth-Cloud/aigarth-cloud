@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { Badge } from "@aigarth/ui";
 import { Button } from "@aigarth/ui";
 import { Download, FileText, Check } from "lucide-react";
+import { seededRange } from "@/lib/random";
 
 export default function InvoicesPage() {
   return (
@@ -30,7 +31,7 @@ export default function InvoicesPage() {
                 <td className="px-6 py-4 font-mono text-xs">INV-2026-{String(120 - i).padStart(3, "0")}</td>
                 <td className="px-6 py-4">Jul 2026</td>
                 <td className="px-6 py-4 text-muted-foreground">Aug 1, 2026</td>
-                <td className="px-6 py-4 font-mono">{(350 + Math.random() * 200).toFixed(2)} QUBIC</td>
+                <td className="px-6 py-4 font-mono">{(350 + seededRange(i * 17 + 2, 0, 200)).toFixed(2)} QUBIC</td>
                 <td className="px-6 py-4">
                   <Badge variant="success">
                     <Check className="h-3 w-3" /> Paid

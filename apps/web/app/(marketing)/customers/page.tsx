@@ -46,7 +46,7 @@ export default function CustomersPage() {
               </div>
               <h3 className="mt-4 font-semibold tracking-tight">{c.name}</h3>
               <div className="text-xs text-muted-foreground">{c.industry}</div>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">"{c.quote}"</p>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">&quot;{c.quote}&quot;</p>
             </div>
           ))}
         </div>

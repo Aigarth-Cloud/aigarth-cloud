@@ -280,7 +280,7 @@ function Economics({ avgYield }: { avgYield: number }) {
             </p>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight">Real yield, real access</h2>
             <p className="mt-3 text-muted-foreground">
-              Your locked QUBIC earns QUBIC yield the whole time it's locked. The yield comes from
+              Your locked QUBIC earns QUBIC yield the whole time it&#39;s locked. The yield comes from
               the Qearn reward pool: about 10% of weekly network emissions, paid pro-rata to
               locked positions. The longer you lock, the more you earn.
             </p>

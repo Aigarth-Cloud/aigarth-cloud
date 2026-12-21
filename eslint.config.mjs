@@ -26,6 +26,11 @@ export default defineConfig([
   },
   ...nextVitals,
   {
+    // The files glob has to match the one eslint-config-next uses to
+    // register the react-hooks plugin. A rule override with no `files`
+    // key applies to every file, and ESLint rejects a plugin rule in a
+    // config object where that plugin is not registered.
+    files: ["**/*.{js,jsx,mjs,ts,tsx,mts,cts}"],
     rules: {
       // eslint-config-next@16 pulls in eslint-plugin-react-hooks v7, whose
       // recommended set turns set-state-in-effect into an error. The

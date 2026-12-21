@@ -615,7 +615,7 @@ function DefaultPanel({
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
           Every page of the public site (<code className="rounded bg-muted px-1 text-[10px]">apps/web</code>) is a node.
           Edges are <code className="rounded bg-muted px-1 text-[10px]">&lt;Link href&gt;</code> references found
-          in the page source. Hover to highlight a node's neighborhood. Click to inspect.
+          in the page source. Hover to highlight a node&#39;s neighborhood. Click to inspect.
         </p>
       </div>
 

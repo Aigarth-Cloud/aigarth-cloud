@@ -3,6 +3,7 @@
 import { PageHeader } from "@/components/dashboard/page-header";
 import { Badge } from "@aigarth/ui";
 import { Gift, ArrowDownRight } from "lucide-react";
+import { seededRange } from "@/lib/random";
 
 export default function RewardsPage() {
   return (
@@ -41,7 +42,7 @@ export default function RewardsPage() {
                 <div className="text-xs text-muted-foreground">Builder position · {i + 1} day{i === 0 ? "" : "s"} ago</div>
               </div>
               <div className="font-mono text-sm text-mint-600 dark:text-mint-400">
-                +{(8 + Math.random() * 6).toFixed(2)} QUBIC
+                +{(8 + seededRange(i * 19 + 4, 0, 6)).toFixed(2)} QUBIC
               </div>
             </div>
           ))}

@@ -463,7 +463,7 @@ function VerifierBanner({ stats }: { stats: Stats | null }) {
           ) : (
             <>
               K12 + SchnorrQ_Verify is the only path now. The 32-byte dev stub is no
-              longer emitted by any client; it's only a historical marker.
+              longer emitted by any client; it&#39;s only a historical marker.
             </>
           )}
         </p>
@@ -533,12 +533,12 @@ function ByKindBreakdown({ stats }: { stats: Stats | null }) {
         </div>
         <p className="mt-2 text-[10px] text-muted-foreground">
           message = direct 64-byte SchnorrQ over the canonical challenge. transaction = the
-          snap's <code className="rounded bg-muted px-1 py-0.5">signTransaction</code>{" "}
+          snap&#39;s <code className="rounded bg-muted px-1 py-0.5">signTransaction</code>{" "}
           RPC wrapped around a self-transfer with{" "}
-          <code className="rounded bg-muted px-1 py-0.5">inputType 0x4147</code> ("AG");
+          <code className="rounded bg-muted px-1 py-0.5">inputType 0x4147</code> (&quot;AG&quot;);
           the server unwraps and verifies against the embedded challenge. The{" "}
           <code className="rounded bg-muted px-1 py-0.5">unknown</code> bucket is for
-          audit rows whose metadata doesn't carry a kind (should be 0 after Phase 21).
+          audit rows whose metadata doesn&#39;t carry a kind (should be 0 after Phase 21).
         </p>
       </CardContent>
     </Card>

@@ -71,7 +71,7 @@ export function DeliveriesView({ docs, phases }: { docs: Doc[]; phases: Phase[] 
         <h1 className="mt-2 text-2xl font-medium tracking-tight">Deliveries</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {deliveryDocs.length} of {phases.length} phases have a delivery report.
-          Each report is a signed-off checkpoint: what was built, what passed, what didn't.
+          Each report is a signed-off checkpoint: what was built, what passed, what didn&#39;t.
         </p>
       </div>
 

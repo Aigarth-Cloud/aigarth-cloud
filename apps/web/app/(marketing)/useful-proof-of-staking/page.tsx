@@ -80,7 +80,7 @@ function Hero() {
             className="mx-auto mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground"
           >
             Stake QUBIC to reserve intelligent compute. Use what you need. Earn from
-            what you don't. A new economic primitive where capital and infrastructure
+            what you don&#39;t. A new economic primitive where capital and infrastructure
             grow together.
           </motion.p>
           <motion.div
@@ -236,7 +236,7 @@ function FlowDiagram() {
             Where every QUBIC goes.
           </h2>
           <p className="mt-5 text-pretty text-lg leading-relaxed text-muted-foreground">
-            Aigarth's economic loop is transparent. Every transaction, every fee,
+            Aigarth&#39;s economic loop is transparent. Every transaction, every fee,
             every reward  ” on a verifiable path.
           </p>
         </div>

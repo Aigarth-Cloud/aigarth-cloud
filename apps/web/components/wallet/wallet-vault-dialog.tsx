@@ -488,7 +488,7 @@ function SeedBackupView({
         </div>
         <DialogTitle>Save your seed</DialogTitle>
         <DialogDescription>
-          This is the only time you'll see this seed. Write it down or
+          This is the only time you&#39;ll see this seed. Write it down or
           store it in a password manager. Without it, this vault cannot
           be recovered.
         </DialogDescription>
@@ -533,7 +533,7 @@ function SeedBackupView({
         </div>
 
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-700 dark:text-amber-300">
-          <strong className="block">Don't skip this.</strong>
+          <strong className="block">Don&#39;t skip this.</strong>
           Aigarth cannot recover your seed. If you lose your password or
           this device, the wallet, and any account tied to it: is gone.
         </div>
@@ -543,7 +543,7 @@ function SeedBackupView({
           onClick={onContinue}
           className="w-full gap-2"
         >
-          I've saved it: continue
+          I&#39;ve saved it: continue
           <ArrowRight className="h-4 w-4" />
         </Button>
 
@@ -570,7 +570,7 @@ function SeedBackupView({
             </button>
             <p className="mt-1 text-[10px] leading-snug text-amber-700/80 dark:text-amber-300/80">
               The seed was generated and encrypted on this device, but you
-              didn't save it. For testing flows only: never use in
+              didn&#39;t save it. For testing flows only: never use in
               production.
             </p>
           </div>

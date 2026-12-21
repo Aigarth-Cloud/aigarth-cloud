@@ -625,7 +625,7 @@ function Developers() {
                 <span className="text-background/60">(</span>
                 <span className="text-amber-300">api_key</span>
                 <span className="text-background/60">=</span>
-                <span className="text-mint-300">"sk-aigarth-..."</span>
+                <span className="text-mint-300">&quot;sk-aigarth-...&quot;</span>
                 <span className="text-background/60">)</span>
                 {"\n\n"}
                 <span className="text-background">response</span>{" "}
@@ -639,20 +639,20 @@ function Developers() {
                 {"\n  "}
                 <span className="text-amber-300">model</span>
                 <span className="text-background/60">=</span>
-                <span className="text-mint-300">"aigarth-reason-1"</span>
+                <span className="text-mint-300">&quot;aigarth-reason-1&quot;</span>
                 <span className="text-background/60">,</span>
                 {"\n  "}
                 <span className="text-amber-300">messages</span>
                 <span className="text-background/60">=</span>
                 <span className="text-background/60">[</span>
                 <span className="text-background/60">{"{"}</span>
-                <span className="text-amber-300">"role"</span>
+                <span className="text-amber-300">&quot;role&quot;</span>
                 <span className="text-background/60">:</span>{" "}
-                <span className="text-mint-300">"user"</span>
+                <span className="text-mint-300">&quot;user&quot;</span>
                 <span className="text-background/60">,</span>{" "}
-                <span className="text-amber-300">"content"</span>
+                <span className="text-amber-300">&quot;content&quot;</span>
                 <span className="text-background/60">:</span>{" "}
-                <span className="text-mint-300">"Explain Useful Proof of Staking in 3 sentences."</span>
+                <span className="text-mint-300">&quot;Explain Useful Proof of Staking in 3 sentences.&quot;</span>
                 <span className="text-background/60">{"}"}</span>
                 <span className="text-background/60">]</span>
                 <span className="text-background/60">,</span>
