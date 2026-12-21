@@ -47,11 +47,47 @@ interface Signer {
   };
 }
 
+/**
+ * Resolve the Qubic library's real exports out of a dynamic-import
+ * namespace.
+ *
+ * @qubic-lib/qubic-ts-library is CommonJS, and how many levels of
+ * `default` the interop adds depends on the runtime:
+ *
+ *   - Node ESM (the production runtime): ns.default.default.QubicHelper
+ *   - Vite / vitest:                     ns.default.QubicHelper
+ *
+ * Unwrapping exactly one level therefore passes every test and throws
+ * "QubicHelper is not a constructor" in production, where the real
+ * 64-byte SchnorrQ verification actually runs. Walk the `default` chain
+ * and take the first level that actually carries the exports.
+ *
+ * Exported so the resolution can be pinned by a test with synthetic
+ * namespaces (see src/tests/qubicExports.test.ts) — the runtime shape
+ * cannot be reproduced from inside vitest.
+ */
+export function resolveQubicExports(mod: unknown): QubicExports {
+  const seen = new Set<unknown>();
+  let current: unknown = mod;
+  for (let depth = 0; depth < 5; depth++) {
+    if (!current || typeof current !== "object" || seen.has(current)) break;
+    seen.add(current);
+    const candidate = current as Partial<QubicExports>;
+    if (typeof candidate.QubicHelper === "function" && candidate.crypto) {
+      return candidate as QubicExports;
+    }
+    current = (current as { default?: unknown }).default;
+  }
+  throw new Error(
+    `Qubic library loaded but QubicHelper is missing (checked ${seen.size} default-wrapping level(s))`,
+  );
+}
+
 async function loadQubic(): Promise<QubicExports> {
   if (_qubicPromise) return _qubicPromise;
   _qubicPromise = (async () => {
     const mod = await import("@qubic-lib/qubic-ts-library");
-    return mod.default as unknown as QubicExports;
+    return resolveQubicExports(mod);
   })();
   return _qubicPromise;
 }
