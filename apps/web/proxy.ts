@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 /**
- * Auth middleware for the customer dashboard.
+ * Auth proxy for the customer dashboard.
  *
  * - Unauthenticated requests to /dashboard/* are redirected to /login.
  * - Authenticated requests to /login or /signup are redirected to /dashboard.
@@ -15,7 +15,7 @@ const SESSION_COOKIE = "aigarth_session";
 const PROTECTED = ["/dashboard"];
 const AUTH = ["/login", "/signup"];
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const cookie = req.cookies.get(SESSION_COOKIE);
   const isAuthed = Boolean(cookie?.value);

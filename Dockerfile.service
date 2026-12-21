@@ -16,11 +16,19 @@
 # syntax=docker/dockerfile:1.7
 ARG SERVICE=identity
 
-FROM node:20-bookworm-slim AS builder
+FROM node:26-bookworm-slim AS builder
 ARG SERVICE
 ENV PNPM_HOME=/pnpm
 ENV PATH=/pnpm:$PATH
-RUN corepack enable && corepack prepare pnpm@9.12.3 --activate
+RUN corepack enable && corepack prepare pnpm@12.30.1 --activate
+# better-sqlite3 (a dashboard runtime dependency) ships no
+# prebuilt binary for the Node 26 ABI, so pnpm falls back to node-gyp,
+# which needs a Python interpreter and a C/C++ toolchain to compile the
+# binding. The stock node images ship neither.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 make g++ ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /repo
 
 # Copy lockfile + manifest first so the install layer is cacheable
@@ -55,7 +63,7 @@ RUN pnpm --filter @aigarth/${SERVICE} --prod deploy /out
 RUN cp -r /repo/services/${SERVICE}/dist /out/dist
 
 # ---- runtime stage ----
-FROM node:20-bookworm-slim AS runtime
+FROM node:26-bookworm-slim AS runtime
 ARG SERVICE
 ENV NODE_ENV=production
 WORKDIR /app

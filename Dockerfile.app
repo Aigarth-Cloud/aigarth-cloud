@@ -16,7 +16,7 @@
 # syntax=docker/dockerfile:1.7
 ARG APP=web
 
-FROM node:20-bookworm-slim AS builder
+FROM node:26-bookworm-slim AS builder
 ARG APP
 # Public env vars (NEXT_PUBLIC_*) are inlined into the client bundle at
 # `next build` time, so they must be present in the build context, not
@@ -27,7 +27,15 @@ ARG NEXT_PUBLIC_GA_ID=""
 ENV NEXT_PUBLIC_GA_ID=${NEXT_PUBLIC_GA_ID}
 ENV PNPM_HOME=/pnpm
 ENV PATH=/pnpm:$PATH
-RUN corepack enable && corepack prepare pnpm@9.12.3 --activate
+RUN corepack enable && corepack prepare pnpm@12.30.1 --activate
+# better-sqlite3 (a dashboard runtime dependency) ships no
+# prebuilt binary for the Node 26 ABI, so pnpm falls back to node-gyp,
+# which needs a Python interpreter and a C/C++ toolchain to compile the
+# binding. The stock node images ship neither.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 make g++ ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /repo
 
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json .npmrc ./
@@ -52,7 +60,7 @@ RUN --mount=type=cache,target=/pnpm/store,id=pnpm-store \
 # are NOT included — copy them in next so the runtime stage has them.
 
 # ---- runtime stage ----
-FROM node:20-bookworm-slim AS runtime
+FROM node:26-bookworm-slim AS runtime
 ARG APP
 ENV NODE_ENV=production
 ENV HOSTNAME=0.0.0.0

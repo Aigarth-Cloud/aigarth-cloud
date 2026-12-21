@@ -5,11 +5,20 @@ packages:
   - "examples/*"
   - "tests/*"
 
-# Allow the workspace to reference packages that are still being prototyped
-# in apps or sub-packages during local development. In production we want
-# everything tracked and locked.
-onlyBuiltDependencies:
-  - "@tailwindcss/oxide"
-  - "esbuild"
-  - "sharp"
-  - "unrs-resolver"
+# pnpm 10 and later read these settings from pnpm-workspace.yaml, not from
+# the "pnpm" field in package.json.
+#
+# allowBuilds is the pnpm 11+ replacement for onlyBuiltDependencies. Every
+# dependency with an install script must be reviewed explicitly: pnpm 12
+# refuses to install (ERR_PNPM_IGNORED_BUILDS) when a script-bearing
+# dependency has no decision here.
+allowBuilds:
+  "@tailwindcss/oxide": true
+  argon2: true
+  better-sqlite3: true
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+
+overrides:
+  zod: "~3.23.8"

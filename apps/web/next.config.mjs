@@ -16,10 +16,12 @@ const nextConfig = {
   // the Next.js bundler can't resolve.
   images: {
     remotePatterns: [{ protocol: "https", hostname: "**" }],
+    // Next 16 defaults `qualities` to [75]. Any other quality used by an
+    // <Image> must be allow-listed here or the request is rejected.
+    qualities: [75],
   },
-  experimental: {
-    optimizePackageImports: ["lucide-react"],
-  },
+  // Next 16 promoted optimizePackageImports out of `experimental`.
+  optimizePackageImports: ["lucide-react"],
   // Pre-existing type errors in the dashboard pages. The runtime is correct
   // (the build still emits valid JS); we skip strict type checking at
   // build time so the Docker image can be produced. Follow-up: a separate
