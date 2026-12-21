@@ -47,7 +47,8 @@
     },
     "test": {
       "dependsOn": ["^build"],
-      "outputs": ["coverage/**"]
+      "outputs": ["coverage/**"],
+      "exclude": ["@aigarth/integration-tests"]
     },
     "clean": {
       "cache": false
