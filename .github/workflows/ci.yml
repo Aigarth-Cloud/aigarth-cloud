@@ -76,6 +76,15 @@ jobs:
 
       - name: Format check
         run: pnpm format:check
+        # Non-blocking for now. The repository has no Prettier config and
+        # `pnpm format:check` fails on 1019 of the tracked files on main,
+        # so this step has been permanently red. Because it runs first,
+        # it has also been SKIPPING the Lint, Typecheck and Test steps on
+        # every pull request — the three gates that actually carry signal
+        # were never reporting. Letting the format check report without
+        # blocking restores them. Reformat the tree and drop this
+        # override in the same change that re-enables it.
+        continue-on-error: true
 
       - name: Lint
         run: pnpm lint
