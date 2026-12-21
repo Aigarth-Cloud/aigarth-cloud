@@ -39,6 +39,7 @@ Rules that come with the upgrade:
 - **zod 4 API changes:** `z.record()` needs both a key and a value schema (`z.record(z.string(), z.unknown())`); the `errorMap` option is gone (`z.enum(values, { error: "..." })`); `z.string().uuid()` is now strict about version and variant, so the version-0 identifiers the services use are `z.guid()`.
 - **Fastify 5 moved the plugin line with it:** `@fastify/jwt` 10, `@fastify/cookie` 11, `@fastify/cors` 11, `@fastify/helmet` 13, `@fastify/multipart` 10. The `@fastify/jwt` 8 line pulled `fast-jwt` 4.0.5, which carries three critical auth advisories; v10 pulls `fast-jwt` 6.
 - **`pnpm audit` must stay at zero.** The advisory pins live in the `overrides` block of `pnpm-workspace.yaml`; each one is commented with the advisory it clears.
+- **`better-sqlite3` 13 needs Node-API 10**, so the floor is Node 22.14.0 (the `engines.node` field says so). 11.x could not be used: its C++ source does not compile against Node 26's V8 (`v8::Object::GetPrototype` and `v8::Context::GetIsolate` are gone). A dev box on Node 22.13.0 loads the module and then segfaults the moment it opens a database, so upgrade Node before running the web app locally.
 
 ## Production deploy (VPS 187.124.35.93)
 
