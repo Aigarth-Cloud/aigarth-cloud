@@ -20,7 +20,9 @@ import { verifyQubicSignature } from "../lib/qubic.js";
 // Regex-valid 60-char A-Z address. verifyQubicSignature only regex-checks
 // the address before the stub branch, so this placeholder is sufficient.
 const ADDR = "A".repeat(60);
-const MSG = new TextEncoder().encode("Aigarth sign-in\nAddress: " + ADDR + "\nNonce: abc");
+const MSG = new TextEncoder().encode(
+  "Aigarth sign-in\nAddress: " + ADDR + "\nNonce: abc",
+);
 const SIG_32 = new Uint8Array(32); // 32 zero bytes — the stub trigger
 
 const PREV_ENV = process.env.NODE_ENV;
