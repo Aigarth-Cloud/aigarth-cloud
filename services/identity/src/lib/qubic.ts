@@ -161,10 +161,23 @@ export async function verifyQubicSignature(
   }
 
   // Dev-stub path: 32-byte legacy signature from the paste-address
-  // fallback. Validates the address + signature shape only; the
-  // cryptographic check is a no-op until the user migrates to the
-  // in-browser vault or a real Qubic browser wallet.
+  // fallback. This performs NO cryptographic verification, so it is
+  // gated strictly to non-production and must be explicitly opted into
+  // via ALLOW_UNVERIFIED_WALLET_SIG=1. Without the gate (and always in
+  // production) it is rejected like any other malformed signature.
+  //
+  // SECURITY: leaving this ungated is an authentication bypass. Qubic
+  // addresses are public, so an ungated stub lets anyone mint a session
+  // for any wallet-auth account by sending a 32-byte blob and the public
+  // address — no private key, no signature. See SECURITY.md §2
+  // ("Wallets: verified against on-chain ownership").
   if (signature.length === 32) {
+    const devStubAllowed =
+      process.env.NODE_ENV !== "production" &&
+      process.env.ALLOW_UNVERIFIED_WALLET_SIG === "1";
+    if (!devStubAllowed) {
+      return { valid: false, reason: "bad_signature_format" };
+    }
     return { valid: true, reason: "stub_unverified" };
   }
 
