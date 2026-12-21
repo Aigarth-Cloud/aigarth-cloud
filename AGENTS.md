@@ -20,7 +20,7 @@ These notes apply to this repo only.
 | --- | --- | --- | --- |
 | Node | 20 (EOL 2026-04-30) | 26.15.1 (Active LTS) | `node:26-bookworm-slim`, EOL 2029-04-30 |
 | npm | 10 (bundled with Node 20) | 11.21.3 (bundled with Node 26) | |
-| pnpm | 9.12.3 | 12.30.1 | `corepack prepare pnpm@12.30.1 --activate` |
+| pnpm | 9.12.3 | 12.30.1 | installed with npm, corepack is gone in Node 25+ |
 | Next.js | 14.2.15 (EOL, no security fixes) | 16.5.3 (Active LTS) | |
 | React / React DOM | 18.3.1 | 19.3.1 | |
 | ESLint | 8.57.1 | 9.39.5 | flat config, see below |
@@ -33,7 +33,8 @@ These notes apply to this repo only.
 Rules that come with the upgrade:
 
 - **pnpm 12 reads its settings from `pnpm-workspace.yaml`, not from a `pnpm` field in `package.json`.** `allowBuilds` replaces `onlyBuiltDependencies`, and `overrides` (the advisory pins) live there too.
-- **`corepack` on the Windows dev box cannot resolve pnpm 12** ("Cannot find matching keyid"): the bundled corepack has stale signing keys. Use `npx --yes pnpm@12.30.1` locally. The images are fine — `node:26` ships a newer corepack.
+- **corepack cannot install pnpm 12 anywhere now.** On the Windows dev box it fails with "Cannot find matching keyid" (the bundled corepack carries stale signing keys), and Node 25+ removed the corepack binary from the Node distribution entirely, so a `node:26` image has no corepack at all. Use `npx --yes pnpm@12.30.1` locally and `npm install -g pnpm@12.30.1` in the Dockerfiles, which is what `Dockerfile.app`, `Dockerfile.service` and `Dockerfile.migrate` do now. A `corepack enable && corepack prepare` step in a `node:26` build dies with exit 127.
+- **The build stage needs a C/C++ toolchain.** `node:26-bookworm-slim` ships no Python and no compiler, and `better-sqlite3` falls back to node-gyp for the Node 26 ABI, so the builder stage installs `python3 make g++ ca-certificates` before `pnpm install`. Without it the install step dies in node-gyp.
 - **Next 16 removed `next lint`.** The apps run `eslint .` against the new root `eslint.config.mjs` flat config. `next build` and `next dev` pass `--webpack`: `apps/web` has a custom webpack config that stubs the `node:(crypto|fs|path|util)` imports for the browser (the GROW engine loads `@aigarth/evo` client-side), and Next 16 fails the build when a webpack config is present without that flag.
 - **Next 16 renamed `apps/web/middleware.ts` to `apps/web/proxy.ts`** and the exported function from `middleware` to `proxy`. The async-request migration also applies: `params` and `searchParams` are Promises, `cookies()` and `headers()` are async, and `getSession()` / `setSession()` / `clearSession()` / `getAigarth()` in `apps/web/lib/server/` are async.
 - **zod 4 API changes:** `z.record()` needs both a key and a value schema (`z.record(z.string(), z.unknown())`); the `errorMap` option is gone (`z.enum(values, { error: "..." })`); `z.string().uuid()` is now strict about version and variant, so the version-0 identifiers the services use are `z.guid()`.
@@ -62,6 +63,7 @@ The live site is `aigarth.cloud` (marketing + customer dashboard) and `command.a
 - **Use the `aigarth-builder` buildx instance.** The `default` builder does not share its cache, so a build on the wrong instance is slow but still correct: `docker buildx build --builder aigarth-builder --platform linux/amd64 --build-arg SERVICE=identity -f Dockerfile.service -t aigarth/identity:<tag> --load .`
 - **Do not build the web image from `/opt/aigarth-cloud`.** That clone is on `main`, which still lacks the GROW routes, and it carries locally patched Dockerfiles that predate the upgrade.
 - **Rollback tags:** the previous image is kept as `aigarth/<app>:rollback-<date>`, so a bad deploy is one `docker tag` plus `docker compose up -d --no-deps --force-recreate <app>` away. That is what the 2026-12-21 rollback used.
+- **The upgrade shipped on 2026-12-21.** `aigarth/{web,dashboard,identity,gateway,ann}:latest` now point at the `:node26` images, and the pre-upgrade images are kept as `aigarth/<app>:rollback-2026-12-21d`. The deploy command was `docker compose --env-file /opt/aigarth/.env.production -f /opt/aigarth/infrastructure/docker-compose.production.yml up -d --no-deps --force-recreate identity gateway ann web dashboard`. The `ann` image gained the execution router that `main` has and the running image did not, so it was a feature gain, not a regression.
 - **Never overwrite the deploy copy of the compose file.** The one on the VPS has drifted from the repo (it carries an extra `hosted-core` service). Back it up, edit the repo copy, and deploy with the repo copy only when the change is compose-wide.
 
 ## Doc path convention (important)
