@@ -182,6 +182,12 @@ services:
     <<: *service-base
     environment:
       PORT: 7001
+      # Explicit, not inherited: the wallet-signature verifier refuses the
+      # unverified 32-byte stub whenever NODE_ENV=production, and the
+      # identity service also reads NODE_ENV from its own config default
+      # ("development"). Pin it here so the production guarantee does not
+      # depend on the secrets file or the image's ENV.
+      NODE_ENV: production
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     deploy:
       resources:

@@ -16,14 +16,30 @@ const IDENTITY_URL = process.env.AIGARTH_IDENTITY_URL ?? "http://localhost:7001"
 export async function POST(req: NextRequest) {
   const body = (await req.json().catch(() => ({}))) as {
     address?: string;
+    kind?: "message" | "transaction";
     signature?: string;
+    signedTx?: string;
     nonce?: string;
     label?: string;
   };
 
-  if (!body.address || !body.signature || !body.nonce) {
+  // The identity service's WalletFinishSchema is a discriminated union on
+  // "kind" (services/identity/src/services/walletAuth.ts), so the proxy
+  // MUST forward it. Dropping it made every request fail schema
+  // validation with "Invalid input" (400) — wallet sign-in could never
+  // complete. Anything that is not the transaction kind is the 64-byte
+  // SchnorrQ "message" path.
+  const kind = body.kind === "transaction" ? "transaction" : "message";
+  const proof = kind === "transaction" ? body.signedTx : body.signature;
+
+  if (!body.address || !proof || !body.nonce) {
     return NextResponse.json(
-      { error: "address, signature and nonce are required" },
+      {
+        error:
+          kind === "transaction"
+            ? "address, signedTx and nonce are required"
+            : "address, signature and nonce are required",
+      },
       { status: 400 },
     );
   }
@@ -35,9 +51,12 @@ export async function POST(req: NextRequest) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         address: body.address,
-        signature: body.signature,
+        kind,
         nonce: body.nonce,
         label: body.label,
+        ...(kind === "transaction"
+          ? { signedTx: body.signedTx }
+          : { signature: body.signature }),
       }),
     });
   } catch (err) {

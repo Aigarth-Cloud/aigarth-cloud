@@ -188,6 +188,7 @@ async function main() {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       address,
+      kind: "message",
       signature,
       nonce: start.nonce,
       label: "smoke-vault",
@@ -204,8 +205,15 @@ async function main() {
     user: finish.user?.name,
   });
 
-  // 6. /start again with same address and try the dev-stub path
-  //    (regression guard: legacy 32-byte paste-address still works)
+  // 6. /start again with the same address and try the legacy 32-byte
+  //    paste-address stub. This MUST now be rejected.
+  //
+  //    Regression guard for GHSA-5hr7-mv78-qhvh: the 32-byte "dev stub"
+  //    signature proves no ownership of a Qubic address (addresses are
+  //    public on-chain identities), so the server accepts it only when
+  //    explicitly opted in (ALLOW_UNVERIFIED_WALLET_SIG=1) and never
+  //    when NODE_ENV=production. A stub that authenticates is an
+  //    authentication bypass, not a convenience.
   const start2 = await fetch(`${BASE}/v1/auth/wallet/start`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -219,21 +227,31 @@ async function main() {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       address,
+      kind: "message",
       signature: stubSig,
       nonce: start2.nonce,
       label: "smoke-stub",
     }),
   });
-  if (!finish2.ok) {
-    const text = await finish2.text();
-    throw new Error(`legacy stub /finish failed: ${finish2.status} ${text}`);
+  if (finish2.ok) {
+    const body2 = await finish2.json().catch(() => ({}));
+    throw new Error(
+      "SECURITY: the 32-byte dev-stub signature was ACCEPTED and minted a session. " +
+        "The identity service must reject it unless ALLOW_UNVERIFIED_WALLET_SIG=1 " +
+        "is set on a non-production environment. " +
+        `verification.reason=${body2?.verification?.reason}`,
+    );
   }
-  const finish2Json = await finish2.json();
-  log("legacy 32-byte dev-stub still accepted", {
-    verification: finish2Json.verification,
+  const stubStatus = finish2.status;
+  const stubText = (await finish2.text()).slice(0, 200);
+  log("legacy 32-byte dev-stub correctly rejected", {
+    status: stubStatus,
+    body: stubText,
   });
-  if (finish2Json.verification?.reason !== "stub_unverified") {
-    throw new Error("legacy path should report reason=stub_unverified");
+  if (!/bad_signature_format/i.test(stubText)) {
+    throw new Error(
+      `stub was rejected for an unexpected reason (expected bad_signature_format): ${stubText}`,
+    );
   }
 
   log("ALL SMOKE CHECKS PASSED ✓");
