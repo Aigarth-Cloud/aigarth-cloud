@@ -73,12 +73,14 @@ import {
  *      seed is decrypted in memory only and not persisted; the user
  *      can later choose to save it as a local vault.
  *
- *   5. **Paste address**: last-resort fallback. The user pastes a
- *      60-char Qubic address. The signature is a deterministic
- *      SHA-256 dev stub, which the server's verifier accepts via
- *      its `stub_unverified` path. The real cryptographic check is
- *      skipped; this exists so the UI is usable while a real wallet
- *      is not yet available.
+ *   5. **Paste address**: last-resort fallback, DEVELOPMENT ONLY. The
+ *      user pastes a 60-char Qubic address. The signature is a
+ *      deterministic SHA-256 dev stub, which the server's verifier
+ *      accepts via its `stub_unverified` path ONLY when it is explicitly
+ *      opted in (ALLOW_UNVERIFIED_WALLET_SIG=1) and never in production.
+ *      A Qubic address is public, so this path proves no ownership at
+ *      all — it is compiled out of production builds (see
+ *      PASTE_FALLBACK_ENABLED below).
  *
  *   After either path, POST /api/auth/wallet/start → sign →
  *   POST /api/auth/wallet/finish → server finds-or-creates the user
@@ -112,6 +114,19 @@ declare global {
 
 const QUBIC_ADDRESS_REGEX = /^[A-Z]{60}$/;
 const REDIRECT_DEFAULT = "/dashboard";
+
+/**
+ * The paste-address fallback signs with a 32-byte dev stub. The identity
+ * service accepts that stub only when it is explicitly opted in
+ * (ALLOW_UNVERIFIED_WALLET_SIG=1) and never when NODE_ENV=production
+ * (see services/identity/src/lib/qubic.ts, GHSA-5hr7-mv78-qhvh).
+ *
+ * A Qubic address is a public on-chain identity, so an unverified stub
+ * means "no proof of ownership at all". Offering the option in a
+ * production build would leave a button that can only ever fail, so it
+ * is compiled out of production bundles entirely.
+ */
+const PASTE_FALLBACK_ENABLED = process.env.NODE_ENV !== "production";
 
 interface ConnectQubicWalletProps {
   className?: string;
@@ -263,7 +278,15 @@ export function ConnectQubicWallet({
         return;
       }
 
-      // (d) Paste-address dev stub
+      // (d) Paste-address dev stub — DEVELOPMENT ONLY. The server accepts
+      // a 32-byte stub only when it is explicitly opted in and never in
+      // production, so there is nothing to gain by producing one here.
+      if (!PASTE_FALLBACK_ENABLED) {
+        throw new Error(
+          "No Qubic wallet is available for this address. Install the Qubic " +
+            "browser wallet, use the MetaMask snap, or unlock your vault.",
+        );
+      }
       const signature = await devStubSign(message);
       await submitFinish({ address: addr, signature, nonce, kind: "message" });
     } catch (e) {
@@ -390,6 +413,7 @@ export function ConnectQubicWallet({
 
   /** Switch to the paste-address fallback (used by dialog's "use a different method"). */
   function onUsePasteAddress() {
+    if (!PASTE_FALLBACK_ENABLED) return;
     setVaultDialogOpen(false);
     setImportDialogOpen(false);
     setShowPaste(true);
@@ -552,7 +576,7 @@ export function ConnectQubicWallet({
       </div>
 
       <AnimatePresence>
-        {showPaste && providerDetected === false && (
+        {PASTE_FALLBACK_ENABLED && showPaste && providerDetected === false && (
           <motion.div
             initial={{ opacity: 0, height: 0, y: -4 }}
             animate={{ opacity: 1, height: "auto", y: 0 }}
@@ -699,30 +723,32 @@ export function ConnectQubicWallet({
                     </div>
                   </div>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMoreOptionsOpen(false);
-                    setShowPaste(true);
-                    setPhase("needs_address");
-                  }}
-                  className={cn(
-                    "flex items-start gap-2 rounded-lg border p-2.5 text-left transition-colors",
-                    t.border,
-                    t.surface,
-                    "hover:border-primary/60",
-                  )}
-                >
-                  <KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-                  <div>
-                    <div className="text-[11px] font-medium text-foreground">
-                      Use a different address
+                {PASTE_FALLBACK_ENABLED && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMoreOptionsOpen(false);
+                      setShowPaste(true);
+                      setPhase("needs_address");
+                    }}
+                    className={cn(
+                      "flex items-start gap-2 rounded-lg border p-2.5 text-left transition-colors",
+                      t.border,
+                      t.surface,
+                      "hover:border-primary/60",
+                    )}
+                  >
+                    <KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                    <div>
+                      <div className="text-[11px] font-medium text-foreground">
+                        Use a different address
+                      </div>
+                      <div className="mt-0.5 text-[10px] leading-snug text-muted-foreground">
+                        Paste a 60-char Qubic address. Dev-stub signing.
+                      </div>
                     </div>
-                    <div className="mt-0.5 text-[10px] leading-snug text-muted-foreground">
-                      Paste a 60-char Qubic address. Dev-stub signing.
-                    </div>
-                  </div>
-                </button>
+                  </button>
+                )}
                 {snap && !snap.hasQubicSnap && (
                   <button
                     type="button"
@@ -775,7 +801,7 @@ export function ConnectQubicWallet({
         open={vaultDialogOpen}
         onOpenChange={setVaultDialogOpen}
         onSuccess={onVaultSuccess}
-        onUsePasteAddress={onUsePasteAddress}
+        onUsePasteAddress={PASTE_FALLBACK_ENABLED ? onUsePasteAddress : undefined}
       />
 
       {/* File import dialog. The `autoOpenFilePicker` flag triggers
@@ -787,7 +813,7 @@ export function ConnectQubicWallet({
         open={importDialogOpen}
         onOpenChange={setImportDialogOpen}
         onSuccess={onImportSuccess}
-        onUsePasteAddress={onUsePasteAddress}
+        onUsePasteAddress={PASTE_FALLBACK_ENABLED ? onUsePasteAddress : undefined}
         onRequestDownload={onImportRequestDownload}
         autoOpenFilePicker
       />
@@ -799,10 +825,9 @@ export function ConnectQubicWallet({
 
 /**
  * Dev-stub signature: deterministic SHA-256 of the message, encoded as
- * base64url. The server's verifyQubicSignature() is a format-validated
- * stub today; this gives a well-formed blob of the right shape so the
- * verify step accepts it. Swap for real K12-based signing once a Qubic
- * wallet provider is integrated.
+ * base64url. DEVELOPMENT ONLY — the server's verifyQubicSignature()
+ * accepts a 32-byte stub only when explicitly opted in
+ * (ALLOW_UNVERIFIED_WALLET_SIG=1) and never in production.
  */
 async function devStubSign(message: string): Promise<string> {
   const enc = new TextEncoder();
