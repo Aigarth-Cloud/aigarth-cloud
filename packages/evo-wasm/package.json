@@ -33,8 +33,8 @@
     "@aigarth/config": "workspace:*",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
-    "assemblyscript": "^0.27.30",
-    "tsx": "^4.19.1",
+    "assemblyscript": "^0.28.21",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }
