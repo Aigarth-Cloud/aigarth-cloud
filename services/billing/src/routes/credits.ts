@@ -13,6 +13,7 @@ import {
   createCoupon,
   type Credit,
 } from "../services/credits.js";
+import { isAdmin } from "../lib/admin.js";
 
 const RedeemSchema = z.object({ code: z.string().min(1).max(60) });
 
@@ -73,6 +74,13 @@ export async function creditRoutes(app: FastifyInstance) {
     "/v1/admin/coupons",
     { onRequest: [app.authenticate] },
     async (req: FastifyRequest, reply: FastifyReply) => {
+      // Authorization: this endpoint mints promotional credit, so it must be
+      // restricted to configured admins. Previously it was guarded only by
+      // app.authenticate, letting any authenticated user create coupons
+      // (GHSA-7hj2-vmgg-x27q). Mirror the marketplace/ann isAdmin convention.
+      if (!isAdmin(req.user.sub)) {
+        return reply.code(403).send({ error: { message: "Forbidden" } });
+      }
       const parse = CreateCouponSchema.safeParse(req.body);
       if (!parse.success) {
         return reply.code(400).send({ error: { message: "Invalid input", issues: parse.error.issues } });

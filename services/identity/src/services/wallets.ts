@@ -97,7 +97,7 @@ export async function startLink(
 export async function finishLink(
   userId: string,
   input: z.infer<typeof FinishLinkSchema>,
-): Promise<{ wallet: WalletLink; verification: { stub_unverified: true; reason: string } }> {
+): Promise<{ wallet: WalletLink; verification: { stub_unverified: false; reason: string } }> {
   const db = getDb();
 
   // Find the pending nonce by matching the supplied nonce string
@@ -125,6 +125,13 @@ export async function finishLink(
   const result = await verifyQubicSignature(input.address, messageBytes, signatureBytes);
   if (!result.valid) {
     throw new Error(`Signature verification failed: ${result.reason}`);
+  }
+  // Never link a wallet on an unverified proof. Mirrors walletAuthFinish():
+  // "stub_unverified" is a legacy verify result the current verifier never returns
+  // (the unverified path was removed in #21); reject it explicitly so it can never
+  // establish a wallet link (defense in depth at the link boundary).
+  if (result.reason === "stub_unverified") {
+    throw new Error("Signature verification failed: unverified signature not accepted");
   }
 
   // Link the wallet. Replace any existing link for this (user, address).
@@ -174,8 +181,9 @@ export async function finishLink(
   });
 
   return {
+    // The stub is rejected above, so a successful link is always verified.
     wallet: link,
-    verification: { stub_unverified: true, reason: result.reason },
+    verification: { stub_unverified: false, reason: result.reason },
   };
 }
 

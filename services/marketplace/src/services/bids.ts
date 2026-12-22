@@ -213,3 +213,21 @@ export async function listMyBids(userId: string, limit = 50): Promise<Bid[]> {
     .orderBy(desc(bids.createdAt))
     .limit(limit);
 }
+
+export async function countBids(auctionId: string): Promise<number> {
+  const db = getDb();
+  const rows = await db
+    .select({ n: count() })
+    .from(bids)
+    .where(eq(bids.auctionId, auctionId));
+  return Number(rows[0]?.n ?? 0);
+}
+
+/**
+ * Sealed-bid auctions must not reveal individual bids before they settle:
+ * exposing them leaks competitors' valuations and enables snipe-to-win
+ * (GHSA-hxx9-3vx2-cpf3). Bids become public only once the auction is settled.
+ */
+export function sealedBidsHidden(kind: string, status: string): boolean {
+  return kind === "sealed_bid" && status !== "settled";
+}
