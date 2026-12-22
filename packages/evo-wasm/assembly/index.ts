@@ -43,16 +43,18 @@
 // initial seed and by `mulberry32_next` for subsequent draws.
 //
 // In TypeScript: t = Math.imul(t ^ (t >>> 15), t | 1)
-// In AssemblyScript: imul() is signed i32 multiplication, which is the
-// same bit-pattern as the JS Math.imul for u32 inputs. We hold the
-// accumulator in a u32 and reinterpret via the `>>> 0` equivalent.
+// In AssemblyScript: Math.imul has no integer overload, and the bare `imul`
+// is not a builtin either. The equivalent is a wrapping u32 multiply: it
+// keeps the low 32 bits of the product, which is exactly the bit pattern
+// Math.imul produces for u32 inputs. We hold the accumulator in a u32 and
+// reinterpret via the `>>> 0` equivalent.
 
 export function mulberry32_next(seedPtr: usize, outPtr: usize): void {
   let a: u32 = load<u32>(seedPtr);
   a = (a + 0x6d2b79f5) >>> 0;
   let t: u32 = a;
-  t = imul(t ^ (t >>> 15), t | 1) >>> 0;
-  t = (t ^ (t + imul(t ^ (t >>> 7), t | 61))) >>> 0;
+  t = ((t ^ (t >>> 15)) * (t | 1)) >>> 0;
+  t = (t ^ (t + ((t ^ (t >>> 7)) * (t | 61)))) >>> 0;
   t = (t ^ (t >>> 14)) >>> 0;
   store<u32>(seedPtr, a);
   store<f64>(outPtr, <f64>t / 4294967296.0);

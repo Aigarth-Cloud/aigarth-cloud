@@ -19,7 +19,7 @@
   "scripts": {
     "lint": "echo \"lint not configured yet\" && exit 0",
     "typecheck": "tsc --noEmit",
-    "build:wasm": "asc assembly/index.ts --target release --outFile dist/evo-wasm.wasm --optimize --runtime stub --exportMemory --exportRuntime",
+    "build:wasm": "asc assembly/index.ts --target release --outFile dist/evo-wasm.wasm --optimize --runtime stub --exportRuntime",
     "build:js": "tsc",
     "build": "npm run build:wasm && npm run build:js",
     "test": "vitest run",

@@ -28,8 +28,12 @@ const nextConfig = {
     // <Image> must be allow-listed here or the request is rejected.
     qualities: [75],
   },
-  // Next 16 promoted optimizePackageImports out of `experimental`.
-  optimizePackageImports: ["lucide-react"],
+  // optimizePackageImports is still an experimental key in Next 16.5.3
+  // (next/dist/server/config-shared.d.ts, ExperimentalConfig). Putting it
+  // at the top level makes the config fail validation.
+  experimental: {
+    optimizePackageImports: ["lucide-react"],
+  },
 
   // Phase 31 (GROW) — trinary/canonicalize.ts uses node:crypto on
   // the server side. When the GROW engine loads @aigarth/evo in
