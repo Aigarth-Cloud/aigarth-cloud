@@ -11,7 +11,7 @@ import {
   settleAuction,
   CreateAuctionSchema,
 } from "../services/auctions.js";
-import { placeBid, listBids, PlaceBidSchema } from "../services/bids.js";
+import { placeBid, listBids, countBids, sealedBidsHidden, PlaceBidSchema } from "../services/bids.js";
 import { serializeAuction, serializeBid } from "../lib/serialize.js";
 
 export async function auctionRoutes(app: FastifyInstance) {
@@ -43,6 +43,13 @@ export async function auctionRoutes(app: FastifyInstance) {
   app.get("/v1/auctions/:idOrSlug/bids", async (req: FastifyRequest, reply: FastifyReply) => {
     const a = await getAuction((req.params as { idOrSlug: string }).idOrSlug);
     if (!a) return reply.code(404).send({ error: { message: "Auction not found" } });
+    // A sealed-bid auction stays sealed until it settles: expose only the bid
+    // count, never the individual amounts or bidders (GHSA-hxx9-3vx2-cpf3).
+    // English/Dutch auctions remain fully public.
+    if (sealedBidsHidden(a.kind, a.status)) {
+      const bidCount = await countBids(a.id);
+      return reply.send({ data: [], bid_count: bidCount, sealed: true });
+    }
     const bids = await listBids(a.id);
     return reply.send({ data: bids.map(serializeBid) });
   });
