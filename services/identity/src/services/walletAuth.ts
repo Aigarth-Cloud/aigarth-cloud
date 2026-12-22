@@ -68,15 +68,19 @@ export const WalletStartSchema = z.object({
 /**
  * Minimum base64url length accepted for a `kind:"message"` signature.
  *
- * A real SchnorrQ signature is 64 bytes (~86 base64url chars). In production we
- * require that length so any short blob (such as the 32-byte "dev stub" the
- * unverified path accepted before it was removed in #21) is rejected at the
- * schema boundary and never reaches the verifier at all. Outside production the
- * floor stays permissive so non-production test fixtures are not over-constrained.
+ * A real SchnorrQ signature is exactly 64 bytes, which is 86 base64url
+ * characters: 21 full three-byte groups (84 chars) plus one trailing byte
+ * (2 chars, unpadded). There is no shorter legitimate signature. The
+ * 32-byte "dev stub" that used to pass here proved no ownership of the
+ * address and was removed outright in #21.
+ *
+ * The floor is deliberately flat rather than environment-aware. A security
+ * control that relaxes outside production is the same shape as the bug this
+ * whole change set exists to remove: a stub gated to non-production behind a
+ * flag, waiting for an environment to be flipped. Staging and preview
+ * deployments hold real data, so they get the same floor as production.
  */
-export function messageSigMinChars(nodeEnv: string | undefined): number {
-  return nodeEnv === "production" ? 86 : 32;
-}
+export const MESSAGE_SIG_MIN_CHARS = 86;
 
 export const WalletFinishSchema = z.discriminatedUnion("kind", [
   z.object({
@@ -84,12 +88,12 @@ export const WalletFinishSchema = z.discriminatedUnion("kind", [
     address: z.string().regex(/^[A-Z]{60}$/),
     /**
      * Base64url-encoded signature over the canonical message.
-     * Real SchnorrQ signatures are 64 bytes (~86 chars base64url). In production
-     * the schema requires that length (see messageSigMinChars); outside production
-     * the floor stays permissive for test fixtures. The unverified "dev stub" path
-     * was removed entirely in #21.
+     * Real SchnorrQ signatures are 64 bytes (86 chars base64url). The floor
+     * is the real signature length in every environment, so a short blob is
+     * rejected at the schema boundary and never reaches the verifier. The
+     * unverified "dev stub" path was removed entirely in #21.
      */
-    signature: z.string().min(messageSigMinChars(process.env.NODE_ENV)).max(2048),
+    signature: z.string().min(MESSAGE_SIG_MIN_CHARS).max(2048),
     /** Nonce returned by /start, echoed back. */
     nonce: z.string().min(8).max(256),
     /** Optional human label for the wallet ("Main", "Cold", "Treasury"). */
