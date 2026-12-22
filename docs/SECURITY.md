@@ -3,10 +3,32 @@
 **Product:** Aigarth Cloud
 **Status:** Active
 **Owner:** Security / Engineering
-**Last updated:** 2026-07-27
+**Last updated:** 2026-12-22
 **Source docs:** [`PRD.md`](./PRD.md), [`ARCHITECTURE.md`](./ARCHITECTURE.md), [`BRD.md`](./BRD.md)
 
 ---
+
+## 0. Where the platform actually is today
+
+The rest of this document describes the target posture. The running platform
+is earlier than that, and a report should be read against the state below.
+
+- **Pre-release.** Aigarth Cloud is in an early experimental phase. There is
+  no released version, no published package under this name, and no
+  production SLA. Treat every finding as pre-launch hardening.
+- **Only a subset of the services is deployed.** The live host runs the web
+  app, the customer dashboard, identity, gateway and ann, plus postgres and
+  redis. The remaining services in this repository (billing, marketplace,
+  compute, dataset, tissue, economy, training, work and qubic) are built
+  from the same code but are switched off, because the host does not have
+  the CPU and memory budget to run them. They are off by choice, not broken.
+- **How that changes triage.** A finding in a service that is not deployed is
+  a defect in the codebase, not a live exposure. It still gets fixed before
+  that service ships. A finding in a deployed service (identity, gateway,
+  ann, web, dashboard) is a live exposure and is treated as urgent.
+- **No live users or funds.** There are no production customers and no money
+  moving yet, so an authentication or authorization bypass has no victim
+  account to take over today. It would have the moment the platform opens.
 
 ## 1. Threat model
 
@@ -133,6 +155,29 @@ Customer data residency:
 - Safe harbor for security researchers
 - Coordinated disclosure, 90-day window
 - Public postmortems after fixes
+
+### Reporting a vulnerability
+
+- **Use GitHub Private Vulnerability Reporting.** Enable it under
+  *Settings → Security → Private vulnerability reporting* on this repository.
+  A report filed that way arrives as a private GitHub Security Advisory that
+  only the reporter and the maintainers can read. This is the channel we
+  will answer on, and it is the one to use.
+- **Do not use email.** `security@aigarth.cloud` and `hello@aigarth.cloud`
+  do not reach a working mail server. A report sent there is lost, not
+  queued.
+- **Safe harbor.** Good-faith research on Aigarth Cloud is welcome. We will
+  not pursue legal action over a report that stays private, stays within
+  the scope of the running platform, and does not degrade service for
+  anyone else. Please do not access data that is not yours, do not run
+  denial-of-service tests, and give us a reasonable window to ship a fix
+  before disclosing.
+- **What to include.** The affected service and route, the root cause, a
+  minimal reproduction, and a suggested fix if you have one.
+- **What happens next.** We aim to acknowledge a private report within three
+  business days. Once a fix is live we will tell the reporter, credit them
+  on the advisory, and publish it with a CVE. We will not publish a report
+  the reporter has not seen first.
 
 ## 13. Privacy
 
