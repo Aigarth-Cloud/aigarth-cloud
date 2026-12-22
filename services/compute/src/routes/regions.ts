@@ -16,6 +16,7 @@ import {
   getRegionStats,
   CreateRegionSchema,
 } from "../services/regions.js";
+import { isAdmin } from "../lib/admin.js";
 
 export async function regionRoutes(app: FastifyInstance) {
   app.get(
@@ -31,6 +32,12 @@ export async function regionRoutes(app: FastifyInstance) {
     "/v1/compute/regions",
     { onRequest: [app.authenticate] },
     async (req: FastifyRequest, reply: FastifyReply) => {
+      // Creating a compute region adds platform capacity. `createRegion`
+      // takes the caller's user ID for the audit trail only, so before this
+      // guard any authenticated user could add a region to the fleet.
+      if (!isAdmin(req.user.sub)) {
+        return reply.code(403).send({ error: { message: "Forbidden" } });
+      }
       const parse = CreateRegionSchema.safeParse(req.body);
       if (!parse.success) {
         return reply

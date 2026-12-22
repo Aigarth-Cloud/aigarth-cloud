@@ -29,6 +29,18 @@ const ConfigSchema = z.object({
   INVOICE_DUE_DAYS: z.coerce.number().int().positive().default(14),
   BILLING_GRACE_DAYS: z.coerce.number().int().positive().default(3),
 
+  /**
+   * Admin authorization — comma-separated user IDs allowed to call
+   * admin-only billing endpoints (POST /v1/admin/coupons).
+   * Fail-closed: empty by default, so no user is an admin until it is
+   * explicitly configured. Mirrors MKT_ADMIN_USER_IDS in marketplace.
+   * See GHSA-7hj2-vmgg-x27q.
+   */
+  BILLING_ADMIN_USER_IDS: z
+    .string()
+    .default("")
+    .transform((s) => s.split(",").map((x) => x.trim()).filter(Boolean)),
+
   CORS_ORIGINS: z.string().default("*"),
   COOKIE_SECURE: z
     .union([z.string(), z.boolean()])
