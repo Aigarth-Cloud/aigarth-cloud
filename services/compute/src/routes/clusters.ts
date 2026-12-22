@@ -21,6 +21,7 @@ import {
   CreateClusterSchema,
   AddMemberSchema,
 } from "../services/clusters.js";
+import { isAdmin } from "../lib/admin.js";
 
 export async function clusterRoutes(app: FastifyInstance) {
   app.get(
@@ -37,6 +38,12 @@ export async function clusterRoutes(app: FastifyInstance) {
     "/v1/compute/clusters",
     { onRequest: [app.authenticate] },
     async (req: FastifyRequest, reply: FastifyReply) => {
+      // Clusters are platform-level resources: the table has no owner
+      // column and `createCluster` takes the caller's user ID for the
+      // audit trail only. Creating one is an admin action.
+      if (!isAdmin(req.user.sub)) {
+        return reply.code(403).send({ error: { message: "Forbidden" } });
+      }
       const parse = CreateClusterSchema.safeParse(req.body);
       if (!parse.success) {
         return reply
@@ -83,6 +90,12 @@ export async function clusterRoutes(app: FastifyInstance) {
     "/v1/compute/clusters/:id/members",
     { onRequest: [app.authenticate] },
     async (req: FastifyRequest, reply: FastifyReply) => {
+      // Adding a computor attaches capacity to a cluster. `addClusterMember`
+      // takes the caller's user ID for the audit trail only, so before this
+      // guard any authenticated user could attach a computor to any cluster.
+      if (!isAdmin(req.user.sub)) {
+        return reply.code(403).send({ error: { message: "Forbidden" } });
+      }
       const parse = AddMemberSchema.safeParse(req.body);
       if (!parse.success) {
         return reply.code(400).send({ error: { message: "Invalid input" } });
@@ -111,6 +124,11 @@ export async function clusterRoutes(app: FastifyInstance) {
     "/v1/compute/clusters/:id/members/:idx",
     { onRequest: [app.authenticate] },
     async (req: FastifyRequest, reply: FastifyReply) => {
+      // Same as the add path: removing a computor detaches capacity from a
+      // platform cluster and must be restricted to admins.
+      if (!isAdmin(req.user.sub)) {
+        return reply.code(403).send({ error: { message: "Forbidden" } });
+      }
       const idx = Number((req.params as { idx: string }).idx);
       if (!Number.isInteger(idx) || idx < 0 || idx > 675) {
         return reply.code(400).send({ error: { message: "Invalid computor index" } });

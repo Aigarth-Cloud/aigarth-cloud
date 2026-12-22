@@ -52,7 +52,11 @@ export async function invoiceRoutes(app: FastifyInstance) {
     },
   );
 
-  // Generate the actual invoice (admin / one-off)
+  // Generate the actual invoice for the caller's own subscription.
+  // This is self-service, not an admin route: `buildPreview` scopes the
+  // lookup to `subscriptions.userId = caller`, so a caller can only ever
+  // invoice their own subscription. It was previously commented as
+  // "admin / one-off", which read as an unguarded admin endpoint.
   app.post(
     "/v1/invoices/generate",
     { onRequest: [app.authenticate] },

@@ -25,6 +25,18 @@ const ConfigSchema = z.object({
   NATS_TX_SUBJECT: z.string().default("aigarth.qubic.tx"),
   NATS_JOB_SUBJECT: z.string().default("aigarth.compute.job"),
 
+  /**
+   * Admin authorization — comma-separated user IDs allowed to call
+   * admin-only compute endpoints (region creation, cluster creation,
+   * cluster member add/remove). Fail-closed: empty by default, so no
+   * user is an admin until it is explicitly configured. Mirrors
+   * MKT_ADMIN_USER_IDS in marketplace and ANN_ADMIN_USER_IDS in ann.
+   */
+  COMPUTE_ADMIN_USER_IDS: z
+    .string()
+    .default("")
+    .transform((s) => s.split(",").map((x) => x.trim()).filter(Boolean)),
+
   DEFAULT_JOB_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
   MAX_JOBS_PER_USER: z.coerce.number().int().positive().default(100),
 
