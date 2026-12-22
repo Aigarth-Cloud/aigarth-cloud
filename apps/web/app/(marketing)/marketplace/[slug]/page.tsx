@@ -93,14 +93,15 @@ const VERSION_HISTORY = [
 // ============================================================================
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export function generateStaticParams() {
   return FEATURED_ANNS.map((a) => ({ slug: a.id }));
 }
 
-export function generateMetadata({ params }: PageProps) {
+export async function generateMetadata(props: PageProps) {
+  const params = await props.params;
   const ann = FEATURED_ANNS.find((a) => a.id === params.slug);
   if (!ann) return { title: "ANN not found: Aigarth" };
   return {
@@ -109,7 +110,8 @@ export function generateMetadata({ params }: PageProps) {
   };
 }
 
-export default function ANNDetailPage({ params }: PageProps) {
+export default async function ANNDetailPage(props: PageProps) {
+  const params = await props.params;
   const ann = FEATURED_ANNS.find((a) => a.id === params.slug);
   if (!ann) notFound();
 

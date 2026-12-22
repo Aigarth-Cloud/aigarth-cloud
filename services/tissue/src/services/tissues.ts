@@ -39,9 +39,9 @@ export const CreateTissueSchema = z.object({
   tagline: z.string().max(200).optional(),
   description: z.string().max(20_000).optional(),
   visibility: z.enum(["public", "unlisted", "private"]).default("public"),
-  orgId: z.string().uuid().optional(),
+  orgId: z.guid().optional(),
   policy: ConsensusPolicySchema,
-  metadata: z.record(z.unknown()).default({}),
+  metadata: z.record(z.string(), z.unknown()).default({}),
 });
 
 export const UpdateTissueSchema = z.object({
@@ -50,12 +50,12 @@ export const UpdateTissueSchema = z.object({
   description: z.string().max(20_000).nullable().optional(),
   visibility: z.enum(["public", "unlisted", "private"]).optional(),
   policy: ConsensusPolicySchema.optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const AddMemberSchema = z.object({
   ann_slug: z.string().min(1).max(120),
-  ann_id: z.string().uuid().optional(),
+  ann_id: z.guid().optional(),
   role: z.enum(["voting", "veto", "advisory"]).default("voting"),
   authority_weight: z.number().min(0).max(1).default(0.5),
   position: z.number().int().min(0).default(0),
@@ -65,7 +65,7 @@ export const ListQuerySchema = z.object({
   q: z.string().max(200).optional(),
   status: z.enum(["draft", "active", "paused", "deprecated"]).default("active"),
   visibility: z.enum(["public", "unlisted", "private"]).optional(),
-  owner: z.string().uuid().optional(),
+  owner: z.guid().optional(),
   policy_kind: z.enum(["weighted_majority", "veto_aware", "unanimous", "short_circuit"]).optional(),
   sort: z.enum(["newest", "oldest", "name", "decisions"]).default("newest"),
   limit: z.coerce.number().int().min(1).max(100).default(20),

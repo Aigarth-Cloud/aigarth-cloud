@@ -40,7 +40,7 @@ export const CreateTissueListingSchema = z.object({
   pricePerDecisionQubic: z.string().regex(/^\d+$/),
   access: z.enum(["open", "licensed"]).default("open"),
   visibility: z.enum(["public", "unlisted"]).default("public"),
-  orgId: z.string().uuid().optional(),
+  orgId: z.guid().optional(),
   sellerName: z.string().min(1).max(120).optional(),
 });
 
@@ -59,7 +59,7 @@ export const ListTissueListingsQuerySchema = z.object({
   q: z.string().max(200).optional(),
   status: z.enum(["draft", "active", "paused", "sold_out", "closed"]).default("active"),
   visibility: z.enum(["public", "unlisted"]).optional(),
-  seller: z.string().uuid().optional(),
+  seller: z.guid().optional(),
   tissueSlug: z.string().max(120).optional(),
   access: z.enum(["open", "licensed"]).optional(),
   sort: z.enum(["newest", "oldest", "price_asc", "price_desc", "rating"]).default("newest"),

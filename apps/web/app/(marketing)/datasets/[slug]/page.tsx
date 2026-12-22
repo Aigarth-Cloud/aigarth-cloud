@@ -9,6 +9,7 @@
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import {
   Database,
   ArrowRight,
@@ -22,6 +23,30 @@ import {
 } from "lucide-react";
 import { Badge, Button } from "@aigarth/ui";
 import { getAigarthPublic } from "@/lib/server/aigarth-public";
+
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
+  const base = process.env.AIGARTH_DATASET_URL ?? "http://dataset:7009";
+  try {
+    const res = await fetch(`${base}/v1/datasets/${encodeURIComponent(params.slug)}`, {
+      headers: { host: "aigarth.cloud" },
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return { title: "Dataset: Aigarth" };
+    const ds = (await res.json()) as { name?: string; description?: string | null; kind?: string; license?: string };
+    const name = ds.name || "Dataset";
+    const desc = (ds.description || `${name} on the Aigarth dataset catalog.`).slice(0, 200);
+    return {
+      title: `${name}: Aigarth Public Datasets`,
+      description: desc,
+      alternates: { canonical: `/datasets/${params.slug}` },
+      openGraph: { title: `${name}: Aigarth Dataset`, description: desc, url: `/datasets/${params.slug}` },
+      twitter: { card: "summary_large_image", title: name, description: desc },
+    };
+  } catch {
+    return { title: "Dataset: Aigarth" };
+  }
+}
 
 interface RawDataset {
   id: string;
@@ -53,14 +78,14 @@ interface RawVersion {
   created_at: string;
 }
 
-function iconForKind(kind?: string) {
+function iconForKind(kind: string | undefined, className: string) {
   switch (kind) {
-    case "tabular":     return BarChart3;
-    case "text":        return FileText;
-    case "image":       return ImageIcon;
-    case "audio":       return Mic;
-    case "time_series": return Layers;
-    default:            return Database;
+    case "tabular":     return <BarChart3 className={className} />;
+    case "text":        return <FileText className={className} />;
+    case "image":       return <ImageIcon className={className} />;
+    case "audio":       return <Mic className={className} />;
+    case "time_series": return <Layers className={className} />;
+    default:            return <Database className={className} />;
   }
 }
 
@@ -81,11 +106,12 @@ function fmtDate(iso: string): string {
   }
 }
 
-export default async function DatasetDetailPage({
-  params,
-}: {
-  params: { slug: string };
-}) {
+export default async function DatasetDetailPage(
+  props: {
+    params: Promise<{ slug: string }>;
+  }
+) {
+  const params = await props.params;
   const a = getAigarthPublic();
   const dataset = await a.datasets.retrieve(params.slug).catch(() => null);
   if (!dataset) notFound();
@@ -98,7 +124,6 @@ export default async function DatasetDetailPage({
   }));
   const versions = (versionsRes.data as unknown as RawVersion[]) ?? [];
   const latest = versions[0];
-  const Icon = iconForKind(d.kind);
 
   return (
     <main className="min-h-screen bg-background">
@@ -112,7 +137,7 @@ export default async function DatasetDetailPage({
           </Link>
           <div className="mt-4 flex items-start gap-4">
             <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-garden-500/10 text-garden-600 dark:text-garden-400">
-              <Icon className="h-6 w-6" />
+              {iconForKind(d.kind, "h-6 w-6")}
             </div>
             <div className="min-w-0 flex-1">
               <h1 className="text-balance font-display text-3xl font-medium leading-[1.1] tracking-tight md:text-4xl">

@@ -15,7 +15,9 @@
       "@aigarth/utils": ["../../packages/utils/src/index.ts"],
       "@aigarth/utils/*": ["../../packages/utils/src/*"],
       "@aigarth/sdk": ["../../packages/sdk/src/index.ts"],
-      "@aigarth/sdk/*": ["../../packages/sdk/src/*"]
+      "@aigarth/sdk/*": ["../../packages/sdk/src/*"],
+      "@aigarth/evo": ["../../packages/evo/dist/index.d.ts"],
+      "@aigarth/evo/*": ["../../packages/evo/dist/*"]
     }
   },
   "include": [

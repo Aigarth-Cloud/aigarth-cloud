@@ -168,7 +168,7 @@ function PageHeader() {
     <div>
       <h1 className="text-2xl font-medium tracking-tight">Overview</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Live state of the Aigarth Cloud build. Source of truth for what's outstanding.
+        Live state of the Aigarth Cloud build. Source of truth for what&#39;s outstanding.
       </p>
     </div>
   );

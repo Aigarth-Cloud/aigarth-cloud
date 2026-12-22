@@ -55,7 +55,7 @@ function formatUsdCents(cents: string): string {
 }
 
 export default async function NodeReservationsPage() {
-  const aigarth = getAigarth();
+  const aigarth = await getAigarth();
   if (!aigarth) redirect("/login?next=/dashboard/nodes");
 
   let reservations: NodeReservation[] = [];

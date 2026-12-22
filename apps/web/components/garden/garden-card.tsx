@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, Sparkles, Activity, Cpu, Database, Layers } from "lucide-react";
+import { ArrowRight, Sparkles, Activity, Cpu, Database, Layers, Sprout } from "lucide-react";
 import { Card, CardContent, Badge } from "@aigarth/ui";
 import { cn } from "@aigarth/utils";
 
@@ -127,6 +127,17 @@ export function AnnCard({ ann }: { ann: AnnCardData }) {
               <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
             </div>
           )}
+          {/* Phase 31 (GROW) — cross-link into the GROW surface.
+              e.stopPropagation keeps the outer card Link from firing. */}
+          <div className="mt-3 border-t border-border pt-3">
+            <Link
+              href="/grow/explore"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center gap-1 text-[11px] text-garden-600 hover:underline dark:text-garden-400"
+            >
+              <Sprout className="h-3 w-3" /> See in Grow Explore
+            </Link>
+          </div>
         </CardContent>
       </Card>
     </Link>
@@ -182,6 +193,16 @@ export function TissueCard({ tissue }: { tissue: TissueCardData }) {
               <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
             </div>
           )}
+          {/* Phase 31 (GROW) — cross-link into the GROW surface. */}
+          <div className="mt-3 border-t border-border pt-3">
+            <Link
+              href="/grow/explore"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center gap-1 text-[11px] text-garden-600 hover:underline dark:text-garden-400"
+            >
+              <Sprout className="h-3 w-3" /> See in Grow Explore
+            </Link>
+          </div>
         </CardContent>
       </Card>
     </Link>

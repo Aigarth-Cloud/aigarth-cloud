@@ -42,7 +42,7 @@ export const UpdateOrgSchema = z.object({
 });
 
 export const AddMemberSchema = z.object({
-  userId: z.string().uuid(),
+  userId: z.guid(),
   role: z.enum(["admin", "member", "viewer"]).default("member"),
   scopes: z.array(z.string().min(1).max(120)).max(64).optional(),
 });

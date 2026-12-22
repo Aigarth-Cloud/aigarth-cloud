@@ -18,7 +18,7 @@ export default function TermsPage() {
           <h3>3. Acceptable use</h3>
           <p>You agree not to use Aigarth for illegal purposes, to harm others, or to violate intellectual property rights.</p>
           <h3>4. Liability</h3>
-          <p>Aigarth's liability is limited to the fees paid in the preceding 12 months. Staking risks remain with the staker.</p>
+          <p>Aigarth&#39;s liability is limited to the fees paid in the preceding 12 months. Staking risks remain with the staker.</p>
         </div>
       </Section>
     </>

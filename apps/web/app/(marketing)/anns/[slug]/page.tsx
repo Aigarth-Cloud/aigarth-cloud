@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ArrowLeft, Cpu, GitBranch, ShieldCheck } from "lucide-react";
 import { Badge } from "@aigarth/ui";
 import { getAigarth } from "@/lib/server/aigarth";
@@ -9,7 +10,31 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const params = await props.params;
+  const annBase = process.env.AIGARTH_ANN_URL ?? "http://ann:7006";
+  try {
+    const res = await fetch(`${annBase}/v1/anns/${encodeURIComponent(params.slug)}`, {
+      headers: { host: "aigarth.cloud" },
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return { title: "ANN: Aigarth" };
+    const ann = (await res.json()) as { name?: string; tagline?: string; description?: string };
+    const name = ann.name || "ANN";
+    const desc = (ann.tagline || ann.description || `Run ${name} on the Aigarth network.`).slice(0, 200);
+    return {
+      title: `${name}: Aigarth ANN Marketplace`,
+      description: desc,
+      alternates: { canonical: `/anns/${params.slug}` },
+      openGraph: { title: `${name}: Aigarth ANN`, description: desc, url: `/anns/${params.slug}` },
+      twitter: { card: "summary_large_image", title: name, description: desc },
+    };
+  } catch {
+    return { title: "ANN: Aigarth" };
+  }
 }
 
 /**
@@ -26,8 +51,9 @@ interface PageProps {
  * signed in; the auth gate is enforced server-side on the proxy
  * route, not here.
  */
-export default async function AnnDetailPage({ params }: PageProps) {
-  const a = getAigarth();
+export default async function AnnDetailPage(props: PageProps) {
+  const params = await props.params;
+  const a = await getAigarth();
   // The execute + history endpoints require auth. We don't redirect
   // here (the visitor can still read the public summary); the Run
   // panel itself shows a sign-in CTA if no session is present.
@@ -36,7 +62,7 @@ export default async function AnnDetailPage({ params }: PageProps) {
   // (no JWT required). We call them directly via the ANN service URL
   // (defaults to the in-network Docker alias "ann:7006") so the page
   // works for unauthenticated visitors too. The SDK's session-bound
-  // call path is kept as a fallback for when getAigarth() returns a
+  // call path is kept as a fallback for when await getAigarth() returns a
   // real client (the only difference is that the SDK sends the JWT,
   // which services/ann ignores on read endpoints).
   const annBase = process.env.AIGARTH_ANN_URL ?? "http://ann:7006";
@@ -111,7 +137,7 @@ export default async function AnnDetailPage({ params }: PageProps) {
             <div>
               <Badge variant="glow" className="mb-4">
                 <Cpu className="h-3 w-3" />
-                Phase 29 — Execution Router enabled
+                Phase 29: Execution Router enabled
               </Badge>
               <h1 className="font-display text-4xl font-medium leading-tight tracking-tight md:text-5xl">
                 {name}

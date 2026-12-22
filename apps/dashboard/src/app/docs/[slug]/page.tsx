@@ -7,7 +7,7 @@ import { DocDetailView } from "@/components/pages/doc-detail";
 export const dynamic = "force-dynamic";
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 /**
@@ -21,7 +21,8 @@ interface PageProps {
  * We try the stored path first; if the row doesn't exist we
  * canonicalize the path (strip leading `../../`) and try again.
  */
-export default function Page({ params }: PageProps) {
+export default async function Page(props: PageProps) {
+  const params = await props.params;
   const raw = decodeURIComponent(params.slug);
   const candidates = canonicalizePathVariants(raw);
 

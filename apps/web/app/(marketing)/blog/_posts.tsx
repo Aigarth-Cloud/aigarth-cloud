@@ -86,7 +86,7 @@ const post1: Post = {
     <article>
       <div className={LABEL_CLASS}>VISION 01</div>
       <p className="mt-2 text-pretty text-lg leading-relaxed text-foreground/90">
-        Most of today's AI sits behind a wall. A few companies own the models,
+        Most of today&#39;s AI sits behind a wall. A few companies own the models,
         the GPUs, and the data. Everyone else rents access. We started Aigarth
         because we think the opposite shape is possible, and we want to help
         build it.
@@ -161,7 +161,7 @@ const post1: Post = {
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">
             Workers that live in your own data center, your laptop, or a
-            partner's network. Cross-deployment reputation.
+            partner&#39;s network. Cross-deployment reputation.
           </p>
         </div>
         <div className="rounded-2xl border bg-card p-6">
@@ -194,7 +194,7 @@ const post1: Post = {
       </Para>
       <ul className={UL_CLASS}>
         <CheckBullet>
-          We are not building a "play store" for intelligences. The
+          We are not building a &quot;play store&quot; for intelligences. The
           marketplace is a surface, not a moat.
         </CheckBullet>
         <CheckBullet>
@@ -305,8 +305,8 @@ const post2: Post = {
         swarm of small, specialized AIs can outperform a single
         generalist on a real research task. The cost model showed that
         DFT relaxation dominates at 87% of the budget. The Phase 1
-        re-evaluation gate became the standard for moving from "we
-        tried it" to "we shipped it."
+        re-evaluation gate became the standard for moving from &quot;we
+        tried it&quot; to &quot;we shipped it.&quot;
       </Para>
 
       <Subhead>Phase 18: The Trinary Intelligence Layer</Subhead>
@@ -330,8 +330,8 @@ const post2: Post = {
         AigarthPool (on-chain settlement with a 30/60/10 default split,
         QPI contract plus a TypeScript simulator). The multi-sig
         treasury. The pre-mainnet gates. The hardware presale. Each
-        phase moved the platform from "a thing you can run" to "a thing
-        you can fund."
+        phase moved the platform from &quot;a thing you can run&quot; to &quot;a thing
+        you can fund.&quot;
       </Para>
 
       <h2 className={H2_CLASS}>The 2026-08-12 checkpoint</h2>
@@ -576,15 +576,15 @@ const post4: Post = {
         <CheckBullet>
           <strong>We write the briefs.</strong> Most of them are one
           paragraph. Some are one sentence. The brief for the v0.2
-          evolution was: "Here is the 7-primitive thesis, here is
+          evolution was: &quot;Here is the 7-primitive thesis, here is
           the 10-task list, here is the Falsification Audit. Make
-          this moment a checkpoint and ship the engineering."
+          this moment a checkpoint and ship the engineering.&quot;
         </CheckBullet>
         <CheckBullet>
-          <strong>We make the calls.</strong> "Accept both,
-          document." "Do not run pnpm dev." "Use plain English, no
-          'Subscribe to intelligence.'" "The Work Runtime is a
-          separate service, not a sidecar in tissue." These are
+          <strong>We make the calls.</strong> &quot;Accept both,
+          document.&quot; &quot;Do not run pnpm dev.&quot; &quot;Use plain English, no
+          &#39;Subscribe to intelligence.&#39;&quot; &quot;The Work Runtime is a
+          separate service, not a sidecar in tissue.&quot; These are
           10-second decisions that shape 10-hour builds.
         </CheckBullet>
         <CheckBullet>
@@ -659,8 +659,8 @@ const post4: Post = {
         </CheckBullet>
         <CheckBullet>
           <strong>Copy voice rules force the agent to write things you would actually say.</strong>{" "}
-          Without rules, the agent drifts into "intelligence for
-          everyone" and "subscribe to the future." With rules, the
+          Without rules, the agent drifts into &quot;intelligence for
+          everyone&quot; and &quot;subscribe to the future.&quot; With rules, the
           agent writes sentences you would write yourself.
         </CheckBullet>
       </ul>
@@ -766,8 +766,8 @@ const post5: Post = {
         </CheckBullet>
         <CheckBullet>
           <strong>Experimentation</strong> is the Work Item. The
-          envelope that says "try this with these constraints, here
-          is the reward."
+          envelope that says &quot;try this with these constraints, here
+          is the reward.&quot;
         </CheckBullet>
         <CheckBullet>
           <strong>Distributed Computation</strong> is the Worker. The
@@ -842,8 +842,8 @@ const post5: Post = {
       <Subhead>The Work Runtime almost lived inside the Tissue service</Subhead>
       <Para>
         The first version of the design put the Work Runtime in
-        tissue. Tissues were already the "combine multiple ANNs
-        into a single decision" primitive, and the Work Runtime
+        tissue. Tissues were already the &quot;combine multiple ANNs
+        into a single decision&quot; primitive, and the Work Runtime
         looked like a natural extension. We rejected the bundling
         for a specific reason: the Tissue service is stateless. A
         tissue call comes in, fans out to ANNs, combines, returns.
@@ -878,7 +878,7 @@ const post5: Post = {
       </Para>
       <ul className={UL_CLASS}>
         <CheckBullet>
-          If Verification (the Work Runtime's job) lived inside
+          If Verification (the Work Runtime&#39;s job) lived inside
           Experimentation (the Work Item envelope), every change
           to the verification stack would be a change to every
           work item. That is the wrong direction. Verification
@@ -886,7 +886,7 @@ const post5: Post = {
           ZK someday) without changing the work item.
         </CheckBullet>
         <CheckBullet>
-          If Memory (the Organism's episodic store) lived inside
+          If Memory (the Organism&#39;s episodic store) lived inside
           Adaptive Intelligence (the Organism itself), a memory
           write would be a genome mutation. The two have different
           audit trails, different retention rules, and different
@@ -1038,7 +1038,7 @@ const post6: Post = {
       <Subhead>1. Pure function tests (no DB, no HTTP)</Subhead>
       <Para>
         For logic that does not touch the database, the test is
-        just a function in, function out. The Work Runtime's
+        just a function in, function out. The Work Runtime&#39;s
         scheduler scoring and the verifier decision logic are
         both pure functions. Their tests run in tens of
         milliseconds. The whole Work Runtime test suite runs in
@@ -1120,7 +1120,7 @@ const post6: Post = {
       <Para>
         The harness also handles one annoying thing: the
         self-referential FK on the organisms table (parent_id and
-        root_id both reference organisms.id). pg-mem's eager FK
+        root_id both reference organisms.id). pg-mem&#39;s eager FK
         check fires before the row is added, which breaks the
         founder-insert case. The harness disables the eager
         check on the self-referencing tables and the test
@@ -1218,7 +1218,7 @@ const post7: Post = {
       <Para>
         The second halving of the Qubic network lands on August 19.
         We have spent the last eight months building the platform
-        we think is the most interesting thing to do with Qubic's
+        we think is the most interesting thing to do with Qubic&#39;s
         compute substrate: AI infrastructure that runs on a Useful
         Proof of Work chain.
       </Para>
@@ -1370,7 +1370,7 @@ const post7: Post = {
         <CheckBullet>
           <strong>Phase 28, Q4 2026: Federated workers.</strong>{" "}
           Workers that live in your data center, on your laptop,
-          on a partner's network. Cross-deployment reputation.
+          on a partner&#39;s network. Cross-deployment reputation.
           The first tier where Aigarth Cloud runs outside our
           own infrastructure.
         </CheckBullet>
@@ -1474,8 +1474,8 @@ const post8: Post = {
       <Para>
         A registry is a list of promises. A platform is the
         thing that makes the promises run. The bridge from
-        "this ANN exists" to "this ANN ran, here is the result,
-        here is the proof" is what the Execution Router is.
+        &quot;this ANN exists&quot; to &quot;this ANN ran, here is the result,
+        here is the proof&quot; is what the Execution Router is.
       </Para>
       <Para>
         The router is small. The contract is:
@@ -1491,8 +1491,8 @@ const post8: Post = {
           <strong>Same input, deterministic result hash.</strong>{" "}
           Anyone with the manifest, the version, the input,
           and the output can re-derive the hash and confirm
-          "this result came from this exact ANN version using
-          this exact input."
+          &quot;this result came from this exact ANN version using
+          this exact input.&quot;
         </CheckBullet>
         <CheckBullet>
           <strong>Same identity across both targets.</strong> The
@@ -1533,7 +1533,7 @@ const post8: Post = {
       <Para>
         An ANN is not its name, or its creator, or its
         repository. An ANN is its <em>manifest</em>. Two ANNs
-        are the "same version" iff they have the same
+        are the &quot;same version&quot; iff they have the same
         <code>manifestHash</code>, which is a sha256 of the
         canonicalised manifest. The manifest covers id, name,
         version (semver with a <code>v</code> prefix), creator,
@@ -1551,16 +1551,16 @@ const post8: Post = {
 
       <h2 className={H2_CLASS}>The local executor is honest</h2>
       <Para>
-        The local executor runs the ANN's adapter in the
+        The local executor runs the ANN&#39;s adapter in the
         current process. No network call, no OC layer. Same
         input + same manifest + same architecture always
         produces the same output. The result hash is
         deterministic.
       </Para>
       <Para>
-        If no adapter is registered for the manifest's
+        If no adapter is registered for the manifest&#39;s
         architecture, the executor falls back to a clearly
-        labelled deterministic stub. The stub's output carries
+        labelled deterministic stub. The stub&#39;s output carries
         a <code>fixture: true</code> flag, so no caller can
         mistake it for a real inference. The verification
         status on a local run is always
@@ -1596,7 +1596,7 @@ const post8: Post = {
         designed for this. The new piece is a small
         INTERNAL_TOKEN-guarded endpoint on the Work Runtime
         (<code>POST /v1/internal/work/items</code>) that the
-        ANN service calls with the user's identity. Same
+        ANN service calls with the user&#39;s identity. Same
         shape, same replication, same verifier. The OC executor
         is 200 lines of TypeScript.
       </Para>
@@ -1645,7 +1645,7 @@ const post8: Post = {
         </CheckBullet>
       </ul>
       <Para>
-        The OC processor's mainnet exposure requires a
+        The OC processor&#39;s mainnet exposure requires a
         security review and a public testnet validation. The
         mechanism is built. The gate is the gate.
       </Para>
@@ -1653,7 +1653,7 @@ const post8: Post = {
       <h2 className={H2_CLASS}>The UI is a real vertical slice</h2>
       <Para>
         The web app now has a <code>/anns/[slug]</code> page
-        that fetches the ANN's manifest, the published
+        that fetches the ANN&#39;s manifest, the published
         repository, and the execution history. The Run panel
         has a target picker (Local, Qubic OC), a JSON input
         editor, a Run button that posts to{" "}
@@ -1781,7 +1781,7 @@ const post8: Post = {
         </CheckBullet>
         <CheckBullet>
           <strong>packages/oc-processor</strong>: the new
-          package — types, canonicalisation, signature
+          package: types, canonicalisation, signature
           verify, rate limit, circuit breaker, result
           signer, work-runtime integration, registry, the
           full pipeline.
@@ -1823,7 +1823,7 @@ const post8: Post = {
 
       <h2 className={H2_CLASS}>The bridge we crossed</h2>
       <Para>
-        Aigarth Cloud can now take an ANN from a developer's
+        Aigarth Cloud can now take an ANN from a developer&#39;s
         machine, give it a permanent identity, publish it
         openly, send it into the Work Runtime, and return a
         verifiable result. The GitHub publish is the only
@@ -1832,11 +1832,11 @@ const post8: Post = {
         artifact is stored.
       </Para>
       <Para>
-        The end state is no longer "an AI website." The
+        The end state is no longer &quot;an AI website.&quot; The
         platform deploys intelligence into a decentralized
         compute economy. The router is the seam between
-        "I built an ANN" and "the network ran it, and here
-        is the proof."
+        &quot;I built an ANN&quot; and &quot;the network ran it, and here
+        is the proof.&quot;
       </Para>
       <Para>
         That is the bridge. The next one is the
@@ -1862,10 +1862,155 @@ const post8: Post = {
 };
 
 // ---------------------------------------------------------------------------
+// Post 9: x402 paid calls, QUBIC mainnet (Phase 30)
+// ---------------------------------------------------------------------------
+
+const post9: Post = {
+  slug: "x402-paid-calls-are-live",
+  title: "x402 paid calls are live: agents pay per request in QUBIC",
+  excerpt:
+    "The gateway now accepts HTTP 402 Payment Required as an auth path alongside API keys. AI agents can call our OpenAI-compatible API with a signed Qubic tx instead of a key.",
+  category: "Engineering",
+  author: "Aigarth Cloud Team",
+  date: "2026-09-22",
+  readTime: "6 min read",
+  Body: () => (
+    <article>
+      <p className={LABEL_CLASS}>
+        PHASE 30 — ENGINEERING NOTE
+      </p>
+      <h2 className={H2_CLASS}>
+        API keys are the wrong tool for autonomous agents.
+      </h2>
+      <Para>
+        For a human running a server, an API key is fine. You can
+        store it somewhere safe, rotate it on a schedule, revoke it
+        when a contractor leaves. For an AI agent calling our
+        gateway a thousand times an hour, with no human in the
+        loop, a shared secret is a misfit. The agent has to manage
+        it, pass it across every call, and trust the storage on
+        every hop.
+      </Para>
+      <Para>
+        Today we ship a different auth path: the open x402 (HTTP
+        402) protocol, settled in QUBIC on Qubic mainnet. The
+        wallet is the identity. The chain is the audit log. No API
+        key, no signup, no card on file.
+      </Para>
+
+      <h3 className={H3_CLASS}>What changed</h3>
+      <Para>
+        The gateway now recognises three auth paths on every paid
+        route: JWT, gateway API key (<code>ak_live_…</code>), and
+        an x402 payment envelope in an <code>X-PAYMENT</code>{" "}
+        header. The protocol is opt-in: a request without a Bearer
+        that includes a valid <code>X-PAYMENT</code> runs as x402.
+      </Para>
+      <ul className={UL_CLASS}>
+        <CheckBullet>
+          The gateway returns <code>HTTP 402</code> with a
+          structured <code>WWW-Authenticate: X402</code> header.
+        </CheckBullet>
+        <CheckBullet>
+          The challenge body carries the cost in QUBIC, the
+          recipient address, and a single-use nonce.
+        </CheckBullet>
+        <CheckBullet>
+          The agent signs a Qubic tx and retries with proof of
+          payment in the <code>X-PAYMENT</code> header.
+        </CheckBullet>
+        <CheckBullet>
+          A successful retry returns the response with an
+          {" "}<code>X-PAYMENT-RESPONSE</code> receipt header.
+        </CheckBullet>
+      </ul>
+
+      <h3 className={H3_CLASS}>Why QUBIC, not USDT, for v1</h3>
+      <Para>
+        QUBIC is the currency that compute providers on Aigarth
+        already earn when they serve work. Adding a stablecoin rail
+        is straightforward when the protocol is in place, but
+        shipping the protocol first against the currency the
+        network already understands closes the loop without an FX
+        step. USDT and USDC slot in next, behind the same scheme
+        dispatcher, with no protocol change.
+      </Para>
+
+      <h3 className={H3_CLASS}>How an agent integrates</h3>
+      <Para>
+        The new <code>@aigarth/sdk/x402</code> entry point handles
+        the 402 dance on the caller&rsquo;s behalf:
+      </Para>
+      <pre className="mt-6 overflow-x-auto rounded-2xl border bg-card p-4 text-sm leading-relaxed">
+        <code>{`import { payAndCall, QubicSigner } from "@aigarth/sdk/x402";
+
+const signer = await QubicSigner.fromEnv("QUBIC_MNEMONIC");
+
+const { body, receipt } = await payAndCall(
+  {
+    gatewayURL: "https://api.aigarth.cloud",
+    method: "POST",
+    resource: "/v1/chat/completions",
+    body: {
+      model: "aigarth-meridian-1",
+      messages: [{ role: "user", content: "Hello" }],
+    },
+  },
+  signer,
+);`}</code>
+      </pre>
+      <Para>
+        That call returns the chat completion, plus the on-chain
+        receipt: a paymentId, a txHash, the settlement timestamp,
+        and a link to claim those receipts into a full account
+        later if the user wants one.
+      </Para>
+
+      <h3 className={H3_CLASS}>Accountless by design</h3>
+      <Para>
+        A wallet is the identity. The first x402 payment from a new
+        Qubic address creates a shadow user keyed by the address.
+        The dashboard&rsquo;s existing usage history keeps working
+        because <code>gateway_requests.user_id</code> is just the
+        shadow UUID. When the user signs up later and links the
+        same wallet, the receipts fold into the new account in a
+        single transaction.
+      </Para>
+
+      <h3 className={H3_CLASS}>What ships next</h3>
+      <Para>
+        USDC on Base and USDT on Ethereum + Polygon go in next,
+        using the same envelope. The Qubic transaction broadcast
+        inside the SDK reference signer is wired against our own
+        services/qubic tx-monitor once the Qubic K12 signature
+        integration lands. Refunds for over-payment ship in a
+        follow-up. The protocol is the part that sticks: every
+        future rail plugs into the same scheme modules under
+        {" "}<code>lib/x402/schemes/</code>.
+      </Para>
+
+      <div className="mt-12 flex flex-wrap items-center gap-3">
+        <Link href="/use-cases/x402-payments">
+          <Button size="lg" className="gap-1.5">
+            See the use case
+            <ArrowRight className="h-4 w-4" />
+          </Button>
+        </Link>
+        <Link href="/docs">
+          <Button size="lg" variant="outline">
+            Read the docs
+          </Button>
+        </Link>
+      </div>
+    </article>
+  ),
+};
+
+// ---------------------------------------------------------------------------
 // Exports
 // ---------------------------------------------------------------------------
 
-export const POSTS: Post[] = [post1, post2, post3, post4, post5, post6, post7, post8];
+export const POSTS: Post[] = [post1, post2, post3, post4, post5, post6, post7, post8, post9];
 
 export const POSTS_BY_SLUG: Record<string, Post> = Object.fromEntries(
   POSTS.map((p) => [p.slug, p]),

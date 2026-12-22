@@ -12,10 +12,10 @@ interface RawModel {
 }
 
 export default async function PlaygroundPage() {
-  const session = getSession();
+  const session = await getSession();
   if (!session) redirect("/login");
 
-  const a = getAigarth()!;
+  const a = (await getAigarth())!;
   const res = await a.models.list().catch(() => ({ data: [] as RawModel[] }));
   const models = (res.data as unknown as RawModel[]) ?? [];
   const chatModels = models.filter((m) => (m.type ?? "chat") === "chat" || !m.type);

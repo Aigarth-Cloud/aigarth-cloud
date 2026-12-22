@@ -29,7 +29,7 @@ import { createHash, randomBytes } from "node:crypto";
 export const PayInvoiceSchema = z.object({
   method: z.enum(["qubic", "credits", "fiat"]).default("qubic"),
   /** For Qu payments: the wallet id to pay from. */
-  qubicWalletId: z.string().uuid().optional(),
+  qubicWalletId: z.guid().optional(),
   /** For fiat: a fake payment method id. */
   paymentMethodId: z.string().optional(),
 });

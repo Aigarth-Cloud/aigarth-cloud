@@ -17,7 +17,8 @@ export function generateStaticParams() {
   return POSTS.map((p) => ({ slug: p.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }) {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const post = POSTS_BY_SLUG[params.slug];
   if (!post) return { title: "Post not found" };
   return {
@@ -26,7 +27,8 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
   };
 }
 
-export default function PostPage({ params }: { params: { slug: string } }) {
+export default async function PostPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const post: Post | undefined = POSTS_BY_SLUG[params.slug];
   if (!post) notFound();
 

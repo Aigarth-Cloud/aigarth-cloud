@@ -37,9 +37,9 @@ export type { AnnLicenseGrant };
 export const GrantLicenseSchema = z.object({
   licenseSlug: z.string().min(1).max(60),
   expiresAt: z.coerce.date().optional(),
-  orgId: z.string().uuid().optional(),
+  orgId: z.guid().optional(),
   /** Required for priced licenses. The paid invoice from services/billing. */
-  paidInvoiceId: z.string().uuid().optional(),
+  paidInvoiceId: z.guid().optional(),
 });
 
 /**

@@ -22,6 +22,8 @@ const groups = [
   {
     title: "Platform",
     items: [
+      { label: "BPP-9000 Campaign", href: "/bpp9000" },
+      { label: "Contribute Compute", href: "/bpp9000/contribute" },
       { label: "Useful Proof of Staking", href: "/useful-proof-of-staking" },
       { label: "AI Compute", href: "/ai-compute" },
       { label: "Outsourced Computation", href: "/outsourced-computation" },
@@ -127,7 +129,7 @@ export function MarketingFooter() {
                 </h3>
                 <ul className="mt-4 space-y-3">
                   {group.items.map((item) => (
-                    <li key={item.href}>
+                    <li key={item.label}>
                       <Link
                         href={item.href}
                         className="text-sm text-muted-foreground transition-colors hover:text-primary"

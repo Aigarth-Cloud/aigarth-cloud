@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
+import { seededRange } from "@/lib/random";
 
 /**
  * QubicVariant ANN Growth Visualization.
@@ -311,12 +312,12 @@ function Particles() {
     () =>
       Array.from({ length: 28 }, (_, i) => ({
         id: i,
-        x: 60 + Math.random() * 680,
-        y: 60 + Math.random() * 440,
-        size: 0.8 + Math.random() * 1.8,
-        duration: 7 + Math.random() * 9,
-        delay: Math.random() * 5,
-        drift: 25 + Math.random() * 45,
+        x: 60 + seededRange(i * 23 + 1, 0, 680),
+        y: 60 + seededRange(i * 29 + 2, 0, 440),
+        size: 0.8 + seededRange(i * 31 + 3, 0, 1.8),
+        duration: 7 + seededRange(i * 37 + 4, 0, 9),
+        delay: seededRange(i * 41 + 5, 0, 5),
+        drift: 25 + seededRange(i * 43 + 6, 0, 45),
         warm: i % 4 === 0,
       })),
     []
@@ -335,7 +336,7 @@ function Particles() {
           animate={{
             opacity: [0, 0.85, 0],
             y: [p.y, p.y - p.drift, p.y - p.drift * 1.4],
-            x: [p.x, p.x + (Math.random() - 0.5) * 25, p.x],
+            x: [p.x, p.x + (seededRange(p.id * 47 + 7, 0, 1) - 0.5) * 25, p.x],
           }}
           transition={{
             duration: p.duration,

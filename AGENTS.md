@@ -14,6 +14,34 @@ These notes apply to this repo only.
 
 - **Internal-token pattern (Phase 18 closeout)** — Service-to-service calls on `/v1/internal/*` (e.g. `services/ann` retrain-scan, `services/economy` wallet-by-user) require a bearer token whose value matches `INTERNAL_TOKEN` on the target service. The dev default is `internal_dev_token_change_me`. Both `services/identity` and `services/economy` set it. Rotate before any non-dev environment.
 
+## Toolchain (upgraded 2026-12-21 — everything off EOL)
+
+| What | Was | Now | Notes |
+| --- | --- | --- | --- |
+| Node | 20 (EOL 2026-04-30) | 26.15.1 (Active LTS) | `node:26-bookworm-slim`, EOL 2029-04-30 |
+| npm | 10 (bundled with Node 20) | 11.21.3 (bundled with Node 26) | |
+| pnpm | 9.12.3 | 12.30.1 | installed with npm, corepack is gone in Node 25+ |
+| Next.js | 14.2.15 (EOL, no security fixes) | 16.5.3 (Active LTS) | |
+| React / React DOM | 18.3.1 | 19.3.1 | |
+| ESLint | 8.57.1 | 9.39.5 | flat config, see below |
+| TypeScript | 5.6.2 | 5.9.3 | pinned by `eslint-config-next@16` (`<6.1.0`) |
+| Vitest | 2.1.9 | 5.1.2 | |
+| zod | 3.23 / 3.25 | 4.6.7 | every 3.x is inside the unbounded-issues advisory |
+| Fastify | 4.29.1 | 5.12.10 | fastify 4 has no patched release for any of its advisories |
+| drizzle-orm | 0.42.0 | 0.45.4 | SQL injection via unescaped identifiers |
+
+Rules that come with the upgrade:
+
+- **pnpm 12 reads its settings from `pnpm-workspace.yaml`, not from a `pnpm` field in `package.json`.** `allowBuilds` replaces `onlyBuiltDependencies`, and `overrides` (the advisory pins) live there too.
+- **corepack cannot install pnpm 12 anywhere now.** On the Windows dev box it fails with "Cannot find matching keyid" (the bundled corepack carries stale signing keys), and Node 25+ removed the corepack binary from the Node distribution entirely, so a `node:26` image has no corepack at all. Use `npx --yes pnpm@12.30.1` locally and `npm install -g pnpm@12.30.1` in the Dockerfiles, which is what `Dockerfile.app`, `Dockerfile.service` and `Dockerfile.migrate` do now. A `corepack enable && corepack prepare` step in a `node:26` build dies with exit 127.
+- **The build stage needs a C/C++ toolchain.** `node:26-bookworm-slim` ships no Python and no compiler, and `better-sqlite3` falls back to node-gyp for the Node 26 ABI, so the builder stage installs `python3 make g++ ca-certificates` before `pnpm install`. Without it the install step dies in node-gyp.
+- **Next 16 removed `next lint`.** The apps run `eslint .` against the new root `eslint.config.mjs` flat config. `next build` and `next dev` pass `--webpack`: `apps/web` has a custom webpack config that stubs the `node:(crypto|fs|path|util)` imports for the browser (the GROW engine loads `@aigarth/evo` client-side), and Next 16 fails the build when a webpack config is present without that flag.
+- **Next 16 renamed `apps/web/middleware.ts` to `apps/web/proxy.ts`** and the exported function from `middleware` to `proxy`. The async-request migration also applies: `params` and `searchParams` are Promises, `cookies()` and `headers()` are async, and `getSession()` / `setSession()` / `clearSession()` / `getAigarth()` in `apps/web/lib/server/` are async.
+- **zod 4 API changes:** `z.record()` needs both a key and a value schema (`z.record(z.string(), z.unknown())`); the `errorMap` option is gone (`z.enum(values, { error: "..." })`); `z.string().uuid()` is now strict about version and variant, so the version-0 identifiers the services use are `z.guid()`.
+- **Fastify 5 moved the plugin line with it:** `@fastify/jwt` 10, `@fastify/cookie` 11, `@fastify/cors` 11, `@fastify/helmet` 13, `@fastify/multipart` 10. The `@fastify/jwt` 8 line pulled `fast-jwt` 4.0.5, which carries three critical auth advisories; v10 pulls `fast-jwt` 6.
+- **`pnpm audit` must stay at zero.** The advisory pins live in the `overrides` block of `pnpm-workspace.yaml`; each one is commented with the advisory it clears.
+- **`better-sqlite3` 13 needs Node-API 10**, so the floor is Node 22.14.0 (the `engines.node` field says so). 11.x could not be used: its C++ source does not compile against Node 26's V8 (`v8::Object::GetPrototype` and `v8::Context::GetIsolate` are gone). A dev box on Node 22.13.0 loads the module and then segfaults the moment it opens a database, so upgrade Node before running the web app locally.
+
 ## Production deploy (VPS 187.124.35.93)
 
 The live site is `aigarth.cloud` (marketing + customer dashboard) and `command.aigarth.cloud` (project tracker), served by the host's shared Traefik at `/docker/traefik` via the `traefik.enable=true` docker labels.
@@ -21,6 +49,7 @@ The live site is `aigarth.cloud` (marketing + customer dashboard) and `command.a
 - **A stopped `aigarth-web` makes `aigarth.cloud` return 404, not 502.** Traefik still matches the router but has no live backend, so it serves its own 404. Check `docker ps -a --filter name=aigarth` before debugging DNS or TLS.
 - **Only these images exist on the VPS:** `aigarth/{web,dashboard,identity,gateway,ann,work,founding}`. The compose file lists 12 services, but `qubic`, `billing`, `marketplace`, `tissue`, `dataset`, `economy`, `compute` and `training` have **no image on the host** — `docker compose up -d` for those fails on image pull.
 - **Minimal live set** (enough for the marketing site, dashboard, auth and the ANN pages): `postgres redis identity gateway ann web dashboard`. Measured at ~0% CPU and ~225 MB total.
+- **The live set is small on purpose, not by neglect.** Aigarth Cloud is pre-release and still in an early experimental phase: there are no production customers, no SLA, and the host does not have the CPU or memory budget to run the whole stack. `billing`, `marketplace`, `compute`, `dataset`, `tissue`, `economy`, `training`, `work` and `qubic` are built from the same code but are switched off. **A finding in one of those is a defect in the codebase, not a live exposure**, and it still gets fixed before that service ships. A finding in `identity`, `gateway`, `ann`, `web` or `dashboard` is live and is urgent.
 - **Leave `aigarth-work` down** unless the work queue is needed: it runs the scheduler + challenger tickers (`SCHEDULER_TICK_MS`, `CHALLENGER_TICK_MS` in `.env.production`) and is the stack's CPU burner. `compute` and `training` are the other heavy pair.
 - Bring-up command:
   `cd /opt/aigarth && docker compose --env-file /opt/aigarth/.env.production -f infrastructure/docker-compose.production.yml up -d postgres redis identity gateway ann web dashboard`
@@ -29,11 +58,13 @@ The live site is `aigarth.cloud` (marketing + customer dashboard) and `command.a
 
 ## Web image build context (2026-12-21 — the marketing site went dark)
 
-- **Build the web image from the snapshot, not from the git clone.** `/opt/aigarth-cloud` is a git clone of this repo, and `main` does **not** contain the uncommitted GROW work (`app/grow`, `bpp9000`, `newsletter`). Building the image from the clone produced a different route set: `/grow` returned 404 and the marketing site went dark for about eight minutes. The context that produced the live image is the snapshot `/opt/aigarth/build/bpp-refresh-20261215`. Copy it to a fresh directory per build and build from the copy: `cp -a /opt/aigarth/build/bpp-refresh-20261215 /opt/aigarth/build/web-<date>`.
+- **The GROW work is now committed.** It used to live only in a snapshot (`/opt/aigarth/build/bpp-refresh-20261215`) and in the local working copy, so the web image had to be built from a hand-copied context. Branch `deploy/web-upgrade-2026-12` carries the live web content (the GROW experience, the BPP9000 campaign pages, the newsletter, `packages/evo`, `packages/evo-wasm`) merged with the upgraded toolchain, so the web image is built from a clean worktree of that branch: `git worktree add --detach /opt/aigarth/build/src-web deploy/web-upgrade-2026-12`.
+- **The service images come from `upgrade/node26-next16-2026-12`** (main plus the upgrade, no GROW content): `git worktree add --detach /opt/aigarth/build/src-services upgrade/node26-next16-2026-12`. The live service images were built from main, so this keeps their content identical and changes only the runtime.
 - **Diff the route sets before shipping.** A web deploy that drops a route is a 404 in production, not a build error. Compare the routes in the new image against the running one before recreating the container.
 - **Use the `aigarth-builder` buildx instance.** The `default` builder does not share its cache, so a build on the wrong instance is slow but still correct: `docker buildx build --builder aigarth-builder --platform linux/amd64 --build-arg SERVICE=identity -f Dockerfile.service -t aigarth/identity:<tag> --load .`
-- **The snapshot's Dockerfiles are the ones that produced the live image** (node:20). `/opt/aigarth-cloud` carries locally patched node:24 plus toolchain versions. Merging `main` into the clone preserves those patches, but the two trees are not interchangeable: do not build the web image from the clone.
+- **Do not build the web image from `/opt/aigarth-cloud`.** That clone is on `main`, which still lacks the GROW routes, and it carries locally patched Dockerfiles that predate the upgrade.
 - **Rollback tags:** the previous image is kept as `aigarth/<app>:rollback-<date>`, so a bad deploy is one `docker tag` plus `docker compose up -d --no-deps --force-recreate <app>` away. That is what the 2026-12-21 rollback used.
+- **The upgrade shipped on 2026-12-21.** `aigarth/{web,dashboard,identity,gateway,ann}:latest` now point at the `:node26` images, and the pre-upgrade images are kept as `aigarth/<app>:rollback-2026-12-21d`. The deploy command was `docker compose --env-file /opt/aigarth/.env.production -f /opt/aigarth/infrastructure/docker-compose.production.yml up -d --no-deps --force-recreate identity gateway ann web dashboard`. The `ann` image gained the execution router that `main` has and the running image did not, so it was a feature gain, not a regression.
 - **Never overwrite the deploy copy of the compose file.** The one on the VPS has drifted from the repo (it carries an extra `hosted-core` service). Back it up, edit the repo copy, and deploy with the repo copy only when the change is compose-wide.
 
 ## Doc path convention (important)
@@ -78,7 +109,7 @@ The compose on the VPS ships these fixes. Rebuilding from a fresh local clone wi
 
 ## Live data on marketing pages (Next fetch cache)
 
-Any page that shows a *live* number reads a service through the SDK. Next 14 caches `fetch` by default, so an SDK read that looks live is actually served from the fetch cache and keeps returning the first response even after the service changes or dies.
+Any page that shows a *live* number reads a service through the SDK. Next 16 caches `fetch` by default, so an SDK read that looks live is actually served from the fetch cache and keeps returning the first response even after the service changes or dies.
 
 - **Live reads MUST set `cache: "no-store"` on the fetch.** The SDK resource methods do not expose that option, so use the escape hatch: `client.request(path, { method: "GET", cache: "no-store" }, client.services.ann)`. `client.services` is public.
 - **Segment config alone is not enough.** `export const dynamic = "force-dynamic"` on a route handler does not stop the inner fetch from being cached. Only the per-fetch `cache: "no-store"` does.
@@ -96,7 +127,7 @@ Any page that shows a *live* number reads a service through the SDK. Next 14 cac
 
 - Identity service issues JWTs at `/v1/auth/login` and `/v1/auth/signup`
 - Apps/web stores the JWT in an HttpOnly + SameSite=Lax + 7-day-TTL cookie named `aigarth_session`
-- Edge middleware (`apps/web/middleware.ts`) guards `/dashboard/*` (redirects to `/login?next=...`) and bounces authed users from `/login` and `/signup` back to `/dashboard`
+- Edge middleware (`apps/web/proxy.ts`, renamed from `middleware.ts` in Next 16) guards `/dashboard/*` (redirects to `/login?next=...`) and bounces authed users from `/login` and `/signup` back to `/dashboard`
 - All server-side state changes go through API route handlers, NOT server actions — the `next-flight-action-entry-loader` has stricter import rules and the workspace-package + `.js`-extensions combo breaks it
 - The `aigarth_session` cookie name matches the identity service's own cookie, so SSO works if both share a domain in production
 - **Wallet sign-in accepts only real 64-byte SchnorrQ signatures.** `verifyQubicSignature()` has no unverified path: a signature that is not exactly 64 bytes is rejected in every environment, and there is no opt-in variable and no "paste an address" fallback (GHSA-5hr7-mv78-qhvh). The in-browser vault produces a real signature, so nothing depends on a dev stub.

@@ -62,11 +62,11 @@ export function OcProcessorView({ processors }: Props) {
           <CardContent className="text-sm text-muted-foreground">
             <p>
               The OC processor package (<code>@aigarth/oc-processor</code>) ships a
-              process-wide registry. It is populated by the operator's gateway
+              process-wide registry. It is populated by the operator&#39;s gateway
               boot sequence via <code>registerAsProcessor({"{...}"})</code>.
             </p>
             <p className="mt-3">
-              The dashboard reads the registry from the gateway's process-local
+              The dashboard reads the registry from the gateway&#39;s process-local
               state. In Phase 30+ the registry will be hydrated from a small
               <code>oc_processors</code> table in services/work so the dashboard
               can read it from a different process.
@@ -148,7 +148,7 @@ export function OcProcessorView({ processors }: Props) {
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">
           <p>
-            The invocation log lives in the OC processor's process-local state for
+            The invocation log lives in the OC processor&#39;s process-local state for
             v1. Phase 30+ will persist invocations to services/work so the
             dashboard can read them from a separate process and so the 451/676
             signature bundle is durable.

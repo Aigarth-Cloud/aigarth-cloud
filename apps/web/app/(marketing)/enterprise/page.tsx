@@ -87,7 +87,7 @@ export default function EnterprisePage() {
           </table>
         </div>
         <p className="mt-4 text-xs text-muted-foreground">
-          Compliance status shown reflects Aigarth's general position. Customers with
+          Compliance status shown reflects Aigarth&#39;s general position. Customers with
           specific obligations should confirm applicability with their auditor.
         </p>
       </Section>
@@ -127,7 +127,7 @@ export default function EnterprisePage() {
         <div className="grid gap-6 lg:grid-cols-3">
           {TESTIMONIALS.map((t) => (
             <div key={t.name} className="rounded-2xl border bg-card p-6 text-left">
-              <p className="text-pretty leading-relaxed">"{t.quote}"</p>
+              <p className="text-pretty leading-relaxed">&quot;{t.quote}&quot;</p>
               <div className="mt-5 border-t border-border pt-4">
                 <div className="text-sm font-medium">{t.name}</div>
                 <div className="text-xs text-muted-foreground">{t.role}</div>

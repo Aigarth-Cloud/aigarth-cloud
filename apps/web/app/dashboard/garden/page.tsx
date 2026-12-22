@@ -20,7 +20,7 @@
  */
 
 import { redirect } from "next/navigation";
-import { Sparkles, Layers, Activity, Wallet, Plus, BookOpen, Brain } from "lucide-react";
+import { Sparkles, Layers, Activity, Wallet, Plus, BookOpen, Brain, Sprout } from "lucide-react";
 import { Badge, Button, Card, CardContent } from "@aigarth/ui";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { getAigarth } from "@/lib/server/aigarth";
@@ -163,10 +163,10 @@ function fmtPct100(value: string | number | null | undefined): string | null {
 }
 
 export default async function GardenPage() {
-  const session = getSession();
+  const session = await getSession();
   if (!session) redirect("/login");
 
-  const a = getAigarth()!;
+  const a = (await getAigarth())!;
 
   // Pull in parallel. Each .catch returns an empty payload so the page
   // never crashes if one service is down — the Garden degrades
@@ -278,6 +278,12 @@ export default async function GardenPage() {
         description="Your ANNs, your tissues, your revenue. One place to plant, grow, and earn from your intelligence."
         action={
           <div className="flex items-center gap-2">
+            <Link href="/grow">
+              <Button size="sm" variant="outline" className="gap-1.5 border-garden-500/40 text-garden-700 hover:bg-garden-500/10 dark:text-garden-400">
+                <Sprout className="h-3.5 w-3.5" />
+                Grow mode
+              </Button>
+            </Link>
             <Link href="/dashboard/models/new">
               <Button size="sm" className="gap-1.5">
                 <Plus className="h-3.5 w-3.5" />
@@ -533,6 +539,18 @@ function OrganismCard({ organism }: { organism: OrganismCardData }) {
               <dd className="mt-0.5 font-mono">{organism.lastUpdated}</dd>
             </div>
           </dl>
+          {/* Cross-link into the GROW experience. Nested inside the
+              outer Link; e.stopPropagation prevents the outer
+              click from also firing. */}
+          <div className="mt-3 border-t border-border pt-3">
+            <Link
+              href={`/grow/garden/${organism.slug}`}
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center gap-1 text-[11px] text-garden-600 hover:underline dark:text-garden-400"
+            >
+              <Sprout className="h-3 w-3" /> View in Grow mode
+            </Link>
+          </div>
         </CardContent>
       </Card>
     </Link>

@@ -810,7 +810,7 @@ function CostModel() {
           <CardTitle>Cost model (illustrative)</CardTitle>
         </div>
         <CardDescription>
-          "Find a new battery cathode" workflow, all stages run once, single
+          &quot;Find a new battery cathode&quot; workflow, all stages run once, single
           CPU worker. Numbers are placeholders that will change as we ship
           and measure.
         </CardDescription>

@@ -29,11 +29,11 @@ import { createHash, randomUUID } from "node:crypto";
 export type { AnnDeployment };
 
 export const DeployAnnSchema = z.object({
-  versionId: z.string().uuid().optional(),
-  regionId: z.string().uuid().optional(),
-  clusterId: z.string().uuid().optional(),
+  versionId: z.guid().optional(),
+  regionId: z.guid().optional(),
+  clusterId: z.guid().optional(),
   replicas: z.number().int().min(1).max(100).default(1),
-  orgId: z.string().uuid().optional(),
+  orgId: z.guid().optional(),
 });
 
 export async function deployAnn(

@@ -45,10 +45,10 @@ interface RawJob {
 }
 
 export default async function ComputePage() {
-  const session = getSession();
+  const session = await getSession();
   if (!session) redirect("/login");
 
-  const a = getAigarth()!;
+  const a = (await getAigarth())!;
 
   const [regionsRes, clustersRes, jobsRes, stats, credit] = await Promise.all([
     a.compute.regions.list().catch(() => ({ data: [] as RawRegion[] })),

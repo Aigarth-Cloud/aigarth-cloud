@@ -207,7 +207,7 @@ function WhatIs() {
             A trained network with an identity.
           </h2>
           <p className="mt-5 text-pretty text-lg leading-relaxed text-muted-foreground">
-            An Aigarth ANN is more than a model. It's a versioned, owned, and
+            An Aigarth ANN is more than a model. It&#39;s a versioned, owned, and
             billable network with a creator, license, accuracy benchmark, and
             revenue history. You can deploy it, stake behind it, license it,
             subscribe to it, or fork it (if allowed).

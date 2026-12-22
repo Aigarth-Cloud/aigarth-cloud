@@ -37,14 +37,14 @@ import { loadConfig } from "../config/index.js";
 
 export const SubmitJobSchema = z.object({
   type: z.enum(["contract_call", "training", "inference", "general"]).default("general"),
-  clusterId: z.string().uuid().optional(),
-  regionId: z.string().uuid().optional(),
+  clusterId: z.guid().optional(),
+  regionId: z.guid().optional(),
   contractIndex: z.number().int().min(0).max(255).optional(),
   functionIndex: z.number().int().min(0).max(255).optional(),
-  payload: z.record(z.unknown()).default({}),
+  payload: z.record(z.string(), z.unknown()).default({}),
   priority: z.number().int().min(0).max(10).default(5),
   /** Optional reservation id to charge against. */
-  reservationId: z.string().uuid().optional(),
+  reservationId: z.guid().optional(),
   /** Estimated duration; used for credit pre-authorization. */
   estimatedDurationMs: z.number().int().min(1).max(600_000).default(1000),
 });

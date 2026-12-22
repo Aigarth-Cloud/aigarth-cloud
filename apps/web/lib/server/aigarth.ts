@@ -202,8 +202,8 @@ export type AigarthWithExtras = Omit<Aigarth, "organisms"> & {
   organismDetail: (slug: string) => Promise<OrganismSummary | null>;
 };
 
-export function getAigarth(): AigarthWithExtras | null {
-  const session = getSession();
+export async function getAigarth(): Promise<AigarthWithExtras | null> {
+  const session = await getSession();
   if (!session?.accessToken) return null;
   const client = new Aigarth({
     apiKey: session.accessToken,

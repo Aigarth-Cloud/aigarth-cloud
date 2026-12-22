@@ -15,11 +15,11 @@ import { logActivity } from "../lib/audit.js";
 export type { Offer };
 
 export const CreateOfferSchema = z.object({
-  listingId: z.string().uuid(),
+  listingId: z.guid(),
   amountQubic: z.string().regex(/^\d+$/),
   message: z.string().max(2_000).optional(),
   expiresAt: z.coerce.date().optional(),
-  orgId: z.string().uuid().optional(),
+  orgId: z.guid().optional(),
   buyerName: z.string().min(1).max(120).optional(),
 });
 

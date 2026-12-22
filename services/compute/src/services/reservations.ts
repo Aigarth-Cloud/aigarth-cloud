@@ -33,7 +33,7 @@ export const CreateReservationSchema = z.object({
   /** Starting epoch (defaults to current Qubic epoch; for the test we use a fixed value). */
   startEpoch: z.number().int().min(0).optional(),
   /** Optional reference to a Qubic wallet (from services/qubic). */
-  qubicWalletId: z.string().uuid().optional(),
+  qubicWalletId: z.guid().optional(),
   /** Override the platform fee (basis points). Defaults from config. */
   feeBps: z.number().int().min(0).max(10_000).optional(),
 });

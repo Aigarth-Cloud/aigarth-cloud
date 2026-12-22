@@ -41,7 +41,7 @@ export const CreateAnnSchema = z.object({
   categorySlug: z.string().min(1).max(60).optional(),
   licenseSlug: z.string().min(1).max(60).optional(),
   visibility: z.enum(["public", "unlisted", "private"]).default("public"),
-  orgId: z.string().uuid().optional(),
+  orgId: z.guid().optional(),
   creatorName: z.string().min(1).max(120).optional(),
   /** Phase 18B — defaults to `openai_chat` so existing ANNs are unaffected. */
   decisionProtocol: z.enum(["openai_chat", "trinary", "hybrid"]).default("openai_chat"),
@@ -73,7 +73,7 @@ export const ListQuerySchema = z.object({
   license: z.string().max(60).optional(),
   status: z.enum(["draft", "published", "deprecated", "suspended"]).default("published"),
   visibility: z.enum(["public", "unlisted", "private"]).optional(),
-  creator: z.string().uuid().optional(),
+  creator: z.guid().optional(),
   sort: z.enum(["newest", "popular", "rating", "calls", "name", "relevance"]).default("newest"),
   limit: z.coerce.number().int().min(1).max(100).default(20),
   offset: z.coerce.number().int().min(0).default(0),

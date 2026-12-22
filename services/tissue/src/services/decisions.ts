@@ -80,14 +80,14 @@ export const DecideRequestSchema = z.object({
    * call is attributed to that listing for revenue and
    * counter purposes.
    */
-  tissue_listing_id: z.string().uuid().optional(),
+  tissue_listing_id: z.guid().optional(),
   /**
    * Phase 18E — optional. The per-decision cost in QUBIC.
    * Defaults to 0 for open / unlisted calls; marketplaces set
    * their own price.
    */
   cost_qubic: z.string().regex(/^\d+$/).default("0"),
-  input: z.record(z.unknown()).default({}),
+  input: z.record(z.string(), z.unknown()).default({}),
   reversibility: z.enum(["irreversible", "soft", "advisory"]).optional(),
   time_horizon: z.enum(["immediate", "session", "persistent"]).optional(),
 });

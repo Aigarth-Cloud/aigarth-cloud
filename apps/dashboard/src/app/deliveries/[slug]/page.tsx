@@ -7,10 +7,11 @@ import { DeliveryDetailView } from "@/components/pages/delivery-detail";
 export const dynamic = "force-dynamic";
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
-export default function Page({ params }: PageProps) {
+export default async function Page(props: PageProps) {
+  const params = await props.params;
   // Slug is `phase-N-delivery`. Find the matching doc by path.
   const match = params.slug.match(/^phase-(\d+)-delivery$/);
   if (!match) notFound();

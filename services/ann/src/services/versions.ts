@@ -23,10 +23,10 @@ export const CreateVersionSchema = z.object({
   artifactUrl: z.string().url().optional(),
   artifactSizeBytes: z.string().regex(/^\d+$/).optional(),
   artifactHash: z.string().regex(/^[a-f0-9]{64}$/i).optional(),
-  trainingComputeJobId: z.string().uuid().optional(),
+  trainingComputeJobId: z.guid().optional(),
   trainingDatasetHash: z.string().max(200).optional(),
-  hyperparameters: z.record(z.unknown()).default({}),
-  metrics: z.record(z.unknown()).default({}),
+  hyperparameters: z.record(z.string(), z.unknown()).default({}),
+  metrics: z.record(z.string(), z.unknown()).default({}),
   signature: z.string().min(1).max(4096).optional(),
   /** Optional: if true, the new version becomes the latest AND `ann.currentVersionId` is updated. */
   setAsLatest: z.boolean().default(true),

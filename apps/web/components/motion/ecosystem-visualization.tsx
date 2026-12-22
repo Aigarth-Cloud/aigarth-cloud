@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
+import { seededRange } from "@/lib/random";
 
 /**
  * Ecosystem Visualization
@@ -285,12 +286,12 @@ function SporeParticles() {
     () =>
       Array.from({ length: 24 }, (_, i) => ({
         id: i,
-        x: 100 + Math.random() * 600,
-        y: 200 + Math.random() * 280,
-        size: 1 + Math.random() * 2,
-        duration: 8 + Math.random() * 8,
-        delay: Math.random() * 4,
-        drift: 30 + Math.random() * 40,
+        x: 100 + seededRange(i * 23 + 1, 0, 600),
+        y: 200 + seededRange(i * 29 + 2, 0, 280),
+        size: 1 + seededRange(i * 31 + 3, 0, 2),
+        duration: 8 + seededRange(i * 37 + 4, 0, 8),
+        delay: seededRange(i * 41 + 5, 0, 4),
+        drift: 30 + seededRange(i * 43 + 6, 0, 40),
       })),
     []
   );
@@ -308,7 +309,7 @@ function SporeParticles() {
           animate={{
             opacity: [0, 0.7, 0],
             y: [p.y, p.y - p.drift, p.y - p.drift * 1.5],
-            x: [p.x, p.x + (Math.random() - 0.5) * 30, p.x],
+            x: [p.x, p.x + (seededRange(p.id * 47 + 7, 0, 1) - 0.5) * 30, p.x],
           }}
           transition={{
             duration: p.duration,

@@ -3,7 +3,7 @@ import { getAigarth } from "@/lib/server/aigarth";
 import { getSession } from "@/lib/server/session";
 
 export async function POST(req: NextRequest) {
-  const session = getSession();
+  const session = await getSession();
   if (!session) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
   const body = (await req.json().catch(() => ({}))) as {
@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   }
   const scopes = (body.scopes ?? ["chat:read", "chat:write"]) as never;
 
-  const a = getAigarth();
+  const a = await getAigarth();
   if (!a) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
   try {

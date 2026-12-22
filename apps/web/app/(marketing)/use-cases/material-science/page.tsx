@@ -421,7 +421,7 @@ export default function UseCaseMaterialSciencePage() {
               <div className="text-sm font-medium">K12 signature verification</div>
               <p className="mt-1 text-sm text-muted-foreground">
                 services/qubic is currently format-only. The address regex
-                passes, but the cryptographic signature isn't actually checked.
+                passes, but the cryptographic signature isn&#39;t actually checked.
                 This blocks every on-chain write in the proposal, including
                 the new <code className="rounded bg-muted px-1 py-0.5 text-xs">discovery_attribution</code> contract
                 for material findings. The fix is to use{" "}

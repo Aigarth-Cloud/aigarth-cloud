@@ -22,10 +22,10 @@ import { getDb } from "../db/index.js";
 import { organismUsageEvents } from "../db/schema.js";
 
 export const OrganismUsageEventSchema = z.object({
-  userId: z.string().uuid(),
-  orgId: z.string().uuid().optional(),
+  userId: z.guid(),
+  orgId: z.guid().optional(),
   organismSlug: z.string().min(1).max(120),
-  organismListingId: z.string().uuid().optional(),
+  organismListingId: z.guid().optional(),
   childOrganismSlug: z.string().min(1).max(120).optional(),
   parentGeneration: z.number().int().min(0).default(0),
   costQubic: z.string().regex(/^\d+$/),

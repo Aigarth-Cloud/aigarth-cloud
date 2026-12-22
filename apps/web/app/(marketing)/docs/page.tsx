@@ -17,6 +17,11 @@ const SECTIONS = [
       { name: "Quickstart", href: "/docs", desc: "Ship your first call in 5 minutes." },
       { name: "Authentication", href: "/docs", desc: "API keys, scopes, and security." },
       { name: "OpenAI compatibility", href: "/docs", desc: "Migrate in an afternoon." },
+      {
+        name: "Pay per call with x402",
+        href: "/use-cases/x402-payments",
+        desc: "QUBIC, no API key, no signup. The AI-agent payment flow.",
+      },
     ],
   },
   {
@@ -46,6 +51,7 @@ const SECTIONS = [
     items: [
       { name: "ANN lifecycle", href: "/anns", desc: "Train, version, license, earn." },
       { name: "Staking strategies", href: "/useful-proof-of-staking", desc: "Maximize yield." },
+      { name: "x402 protocol", href: "/use-cases/x402-payments", desc: "HTTP 402, QUBIC, no API key." },
       { name: "Production patterns", href: "/docs", desc: "Scaling, retries, observability." },
       { name: "Cost optimization", href: "/docs", desc: "Smart routing, batching." },
     ],
@@ -115,7 +121,7 @@ export default function DocsPage() {
       <section className="py-20 md:py-28">
         <div className="container-narrow text-center">
           <h2 className="text-balance font-display text-4xl font-medium leading-[1.1] tracking-tight md:text-5xl">
-            Can't find what you need?
+            Can&#39;t find what you need?
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-pretty text-lg text-muted-foreground">
             Ask the developer community on Discord, or open an issue on GitHub.

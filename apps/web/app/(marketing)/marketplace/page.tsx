@@ -368,7 +368,7 @@ function TopCharts() {
             Top charts
           </p>
           <h2 className="mt-3 text-balance font-display text-4xl font-medium tracking-tight md:text-5xl">
-            What's working.
+            What&#39;s working.
           </h2>
         </div>
 

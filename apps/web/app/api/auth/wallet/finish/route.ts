@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
     verification: { reason: string };
   };
 
-  setSession({
+  await setSession({
     accessToken: data.access_token,
     userId: data.user.id,
     email: data.user.email,

@@ -11,6 +11,9 @@
  * come from a third-party (the identity service), so we don't try
  * to verify them here: we forward them as Bearer on every
  * downstream call via the SDK.
+ *
+ * Next 16: `cookies()` is async, so every helper here is async and
+ * every caller must await it.
  */
 
 import { cookies } from "next/headers";
@@ -25,8 +28,8 @@ export interface SessionCookie {
   name?: string;
 }
 
-export function getSession(): SessionCookie | null {
-  const c = cookies().get(COOKIE_NAME);
+export async function getSession(): Promise<SessionCookie | null> {
+  const c = (await cookies()).get(COOKIE_NAME);
   if (!c?.value) return null;
   try {
     const parsed = JSON.parse(decodeURIComponent(c.value));
@@ -37,8 +40,8 @@ export function getSession(): SessionCookie | null {
   }
 }
 
-export function setSession(value: SessionCookie): void {
-  cookies().set(COOKIE_NAME, JSON.stringify(value), {
+export async function setSession(value: SessionCookie): Promise<void> {
+  (await cookies()).set(COOKIE_NAME, JSON.stringify(value), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -47,6 +50,6 @@ export function setSession(value: SessionCookie): void {
   });
 }
 
-export function clearSession(): void {
-  cookies().delete(COOKIE_NAME);
+export async function clearSession(): Promise<void> {
+  (await cookies()).delete(COOKIE_NAME);
 }

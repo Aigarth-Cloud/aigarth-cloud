@@ -3,10 +3,8 @@ import { updateTask, getTask } from "@/lib/repo";
 
 export const dynamic = "force-dynamic";
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const body = await request.json();
   const existing = getTask(params.id);
   if (!existing) {
@@ -16,10 +14,8 @@ export async function PATCH(
   return NextResponse.json(updated);
 }
 
-export async function GET(
-  _request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function GET(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const task = getTask(params.id);
   if (!task) {
     return NextResponse.json({ error: "Task not found" }, { status: 404 });

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Button } from "@aigarth/ui";
 import { Badge } from "@aigarth/ui";
+import { NewsletterForm } from "@/components/marketing/newsletter-form";
 import { EcosystemVisualization } from "@/components/motion/ecosystem-visualization";
 import { LiveCounter } from "@/components/motion/live-counter";
 import { Logo } from "@/components/brand/logo";
@@ -88,14 +89,19 @@ function Hero() {
               transition={{ duration: 0.6, delay: 0.3 }}
               className="mt-8 flex flex-wrap items-center gap-3"
             >
-              <Link href="/dashboard">
+              <Link href="/grow">
                 <Button size="lg" className="gap-1.5">
-                  Open the console
+                  Start Growing
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
-              <Link href="/useful-proof-of-staking">
+              <Link href="/dashboard">
                 <Button size="lg" variant="outline" className="gap-1.5">
+                  Open the console
+                </Button>
+              </Link>
+              <Link href="/useful-proof-of-staking">
+                <Button size="lg" variant="ghost" className="gap-1.5">
                   How staking works
                 </Button>
               </Link>
@@ -625,7 +631,7 @@ function Developers() {
                 <span className="text-background/60">(</span>
                 <span className="text-amber-300">api_key</span>
                 <span className="text-background/60">=</span>
-                <span className="text-mint-300">"sk-aigarth-..."</span>
+                <span className="text-mint-300">&quot;sk-aigarth-...&quot;</span>
                 <span className="text-background/60">)</span>
                 {"\n\n"}
                 <span className="text-background">response</span>{" "}
@@ -639,20 +645,20 @@ function Developers() {
                 {"\n  "}
                 <span className="text-amber-300">model</span>
                 <span className="text-background/60">=</span>
-                <span className="text-mint-300">"aigarth-reason-1"</span>
+                <span className="text-mint-300">&quot;aigarth-reason-1&quot;</span>
                 <span className="text-background/60">,</span>
                 {"\n  "}
                 <span className="text-amber-300">messages</span>
                 <span className="text-background/60">=</span>
                 <span className="text-background/60">[</span>
                 <span className="text-background/60">{"{"}</span>
-                <span className="text-amber-300">"role"</span>
+                <span className="text-amber-300">&quot;role&quot;</span>
                 <span className="text-background/60">:</span>{" "}
-                <span className="text-mint-300">"user"</span>
+                <span className="text-mint-300">&quot;user&quot;</span>
                 <span className="text-background/60">,</span>{" "}
-                <span className="text-amber-300">"content"</span>
+                <span className="text-amber-300">&quot;content&quot;</span>
                 <span className="text-background/60">:</span>{" "}
-                <span className="text-mint-300">"Explain Useful Proof of Staking in 3 sentences."</span>
+                <span className="text-mint-300">&quot;Explain Useful Proof of Staking in 3 sentences.&quot;</span>
                 <span className="text-background/60">{"}"}</span>
                 <span className="text-background/60">]</span>
                 <span className="text-background/60">,</span>
@@ -704,6 +710,9 @@ function CTA() {
               See staking plans
             </Button>
           </Link>
+        </div>
+        <div className="mx-auto mt-10 max-w-md">
+          <NewsletterForm source="home" />
         </div>
       </div>
     </section>

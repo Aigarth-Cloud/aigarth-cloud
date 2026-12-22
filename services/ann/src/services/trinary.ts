@@ -57,7 +57,7 @@ export const DecideRequestSchema = z.object({
   /** Caller-supplied request id, for cross-service tracing. */
   request_id: z.string().min(1).max(120).optional(),
   /** The observation context. Free-form. */
-  input: z.record(z.unknown()).default({}),
+  input: z.record(z.string(), z.unknown()).default({}),
   /** Optional override of the ANN's default reversibility. */
   reversibility: z.enum(["irreversible", "soft", "advisory"]).optional(),
   /** Optional override of the ANN's default time horizon. */

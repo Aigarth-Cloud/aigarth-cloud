@@ -39,7 +39,7 @@ const CreateSchema = z.object({
     .regex(/^\d+$/)
     .transform((s) => BigInt(s))
     .optional(),
-  parameterChange: z.record(z.unknown()).optional(),
+  parameterChange: z.record(z.string(), z.unknown()).optional(),
   votingWindowMs: z.number().int().positive().max(30 * 24 * 60 * 60 * 1000).optional(),
 });
 

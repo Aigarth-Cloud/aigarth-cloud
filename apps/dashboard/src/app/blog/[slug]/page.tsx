@@ -8,7 +8,7 @@ import { BlogDetailView } from "@/components/pages/blog-detail";
 export const dynamic = "force-dynamic";
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 /**
@@ -18,7 +18,8 @@ interface PageProps {
  * (strip leading `../../`) and try again. (Same path-resolution
  * pattern as /docs/[slug].)
  */
-export default function Page({ params }: PageProps) {
+export default async function Page(props: PageProps) {
+  const params = await props.params;
   const raw = decodeURIComponent(params.slug);
   const candidates = canonicalizePathVariants(raw);
 

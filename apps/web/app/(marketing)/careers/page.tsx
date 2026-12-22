@@ -44,7 +44,7 @@ export default function CareersPage() {
 
       <Section title="Why Aigarth" align="center">
         <p className="mx-auto max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
-          We're not building a feature. We're building a new kind of cloud. That
+          We&#39;re not building a feature. We&#39;re building a new kind of cloud. That
           means real ownership, real impact, and a team of people who care about
           doing great work together.
         </p>
@@ -88,11 +88,11 @@ export default function CareersPage() {
       <section className="py-20 md:py-28">
         <div className="container-narrow text-center">
           <h2 className="text-balance font-display text-4xl font-medium leading-[1.1] tracking-tight md:text-5xl">
-            Don't see your role?
+            Don&#39;t see your role?
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-pretty text-lg text-muted-foreground">
             We hire exceptional people regardless of the job description. If you
-            think you'd be a great addition, tell us why.
+            think you&#39;d be a great addition, tell us why.
           </p>
           <div className="mt-8">
             <Link href="/contact">

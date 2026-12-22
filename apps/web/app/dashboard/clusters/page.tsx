@@ -32,10 +32,10 @@ interface RawMember {
 }
 
 export default async function ClustersPage() {
-  const session = getSession();
+  const session = await getSession();
   if (!session) redirect("/login");
 
-  const a = getAigarth()!;
+  const a = (await getAigarth())!;
   const [regionsRes, clustersRes] = await Promise.all([
     a.compute.regions.list().catch(() => ({ data: [] as RawRegion[] })),
     a.compute.clusters.list().catch(() => ({ data: [] as RawCluster[] })),

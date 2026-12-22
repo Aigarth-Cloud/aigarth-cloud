@@ -370,7 +370,7 @@ function VerifierBanner({ state }: { state: GovernanceState | null }) {
           <p className="mt-0.5 text-muted-foreground">
             POST <code className="rounded bg-muted px-1 py-0.5">/v1/aigarthpool/governance/init</code> with
             the initial signer set and threshold. Until then, the only way to
-            set ANN splits is via the ANN's creator wallet.
+            set ANN splits is via the ANN&#39;s creator wallet.
           </p>
         </div>
       </div>
@@ -386,7 +386,7 @@ function VerifierBanner({ state }: { state: GovernanceState | null }) {
         <p className="mt-0.5 text-muted-foreground">
           {state.threshold} of {state.signers.length} signers must approve any
           treasury transfer or signer change. Pending ops expire after 4
-          epochs if they don't reach threshold.
+          epochs if they don&#39;t reach threshold.
         </p>
       </div>
     </div>

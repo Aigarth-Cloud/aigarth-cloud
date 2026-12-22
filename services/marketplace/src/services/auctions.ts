@@ -48,12 +48,12 @@ const AuctionBaseSchema = z.object({
   description: z.string().max(20_000).optional(),
   icon: z.string().max(60).optional(),
   tags: z.array(z.string().min(1).max(40)).max(20).default([]),
-  regionId: z.string().uuid().optional(),
-  clusterId: z.string().uuid().optional(),
+  regionId: z.guid().optional(),
+  clusterId: z.guid().optional(),
   capacityAmountQubic: z.string().regex(/^\d+$/),
   startsAt: z.coerce.date(),
   endsAt: z.coerce.date(),
-  orgId: z.string().uuid().optional(),
+  orgId: z.guid().optional(),
   sellerName: z.string().min(1).max(120).optional(),
 });
 

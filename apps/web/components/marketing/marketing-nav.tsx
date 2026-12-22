@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Menu,
   X,
+  Activity,
   ArrowUpRight,
   Sparkles,
   Sun,
@@ -36,6 +37,18 @@ import { useTheme } from "next-themes";
 import { useNavMode } from "./use-nav-mode";
 
 const PLATFORM = [
+  {
+    title: "BPP-9000 Campaign",
+    href: "/bpp9000",
+    description: "Contribute compute to the live mining task.",
+    icon: Activity,
+  },
+  {
+    title: "Qubic Compute Console",
+    href: "/qubic-console",
+    description: "Rent a GPU and mine QUBIC on it. Open source.",
+    icon: Terminal,
+  },
   {
     title: "Useful Proof of Staking",
     href: "/useful-proof-of-staking",
@@ -115,6 +128,12 @@ const PRODUCTS = [
     title: "Agents",
     href: "/agents",
     description: "Autonomous multi-step AI workflows.",
+    icon: Sparkles,
+  },
+  {
+    title: "Pay per call (x402)",
+    href: "/use-cases/x402-payments",
+    description: "QUBIC, no API key. AI agents pay per request.",
     icon: Zap,
   },
   {

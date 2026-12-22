@@ -304,7 +304,7 @@ function IdleView({
   setDragOver: (b: boolean) => void;
   onPickFile: () => void;
   onFile: (f: File) => void;
-  inputRef: React.RefObject<HTMLInputElement>;
+  inputRef: React.RefObject<HTMLInputElement | null>;
 }) {
   return (
     <motion.div
@@ -616,7 +616,7 @@ function SuccessView({
           <div className="rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-700 dark:text-amber-300">
             <strong>Heads up.</strong> A plain seed has no password. For
             day-to-day use, save it as an in-browser vault with a
-            password. The seed in this file isn't encrypted.
+            password. The seed in this file isn&#39;t encrypted.
           </div>
         )}
 
@@ -660,7 +660,7 @@ function ErrorView({
           <AlertCircle className="h-3.5 w-3.5" />
           Import failed
         </div>
-        <DialogTitle>Couldn't import the file</DialogTitle>
+        <DialogTitle>Couldn&#39;t import the file</DialogTitle>
         <DialogDescription>{error ?? "Unknown error."}</DialogDescription>
       </DialogHeader>
       <div className="mt-5 flex flex-col gap-2">

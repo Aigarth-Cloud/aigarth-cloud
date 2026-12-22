@@ -31,8 +31,8 @@ export type { TissueLicense };
 
 export const GrantLicenseSchema = z
   .object({
-    granteeUserId: z.string().uuid().optional(),
-    granteeOrgId: z.string().uuid().optional(),
+    granteeUserId: z.guid().optional(),
+    granteeOrgId: z.guid().optional(),
     source: z.string().min(1).max(60).default("owner_grant"),
     expiresAt: z.coerce.date().optional(),
     maxDecisions: z.string().regex(/^\d+$/).optional(),

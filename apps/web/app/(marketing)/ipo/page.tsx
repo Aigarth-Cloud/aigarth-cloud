@@ -37,6 +37,7 @@ import { Badge } from "@aigarth/ui";
 import { LogoMark } from "@/components/brand/logo";
 import { QubicLogo } from "@/components/brand/qubic-logo";
 import { cn } from "@aigarth/utils";
+import { seededRange } from "@/lib/random";
 
 export default function IPOPage() {
   return (
@@ -354,8 +355,8 @@ function GenesisVisualization() {
 
         {/* Floating spore particles */}
         {Array.from({ length: 18 }).map((_, i) => {
-          const startX = 200 + Math.random() * 200;
-          const startY = 250 + Math.random() * 200;
+          const startX = 200 + seededRange(i * 53 + 1, 0, 200);
+          const startY = 250 + seededRange(i * 59 + 2, 0, 200);
           return (
             <motion.circle
               key={i}
@@ -367,11 +368,11 @@ function GenesisVisualization() {
               animate={{
                 opacity: [0, 0.7, 0],
                 y: [startY, startY - 60, startY - 100],
-                x: [startX, startX + (Math.random() - 0.5) * 40, startX],
+                x: [startX, startX + (seededRange(i * 61 + 3, 0, 1) - 0.5) * 40, startX],
               }}
               transition={{
-                duration: 8 + Math.random() * 6,
-                delay: 2 + Math.random() * 3,
+                duration: 8 + seededRange(i * 67 + 4, 0, 6),
+                delay: 2 + seededRange(i * 71 + 5, 0, 3),
                 repeat: Infinity,
                 ease: "easeInOut",
               }}
@@ -414,7 +415,7 @@ function GenesisExplainer() {
           <p className="mx-auto mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
             The Aigarth Genesis Offering allows participants to help bootstrap the
             infrastructure, marketplace, developer tools, enterprise solutions, and
-            hardware ecosystem that together form the world's first AI cloud owned
+            hardware ecosystem that together form the world&#39;s first AI cloud owned
             by its participants.
           </p>
         </div>
@@ -844,7 +845,14 @@ function DonutChart({
   const strokeWidth = 36;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  let cumulative = 0;
+
+  // The dash offset of each arc is the sum of the percentages before it.
+  // Computed up front and immutably: mutating a running total inside the
+  // render loop is a reassignment the React compiler rejects.
+  const arcs = allocations.map((a, i) => ({
+    ...a,
+    offsetBefore: allocations.slice(0, i).reduce((sum, x) => sum + x.pct, 0),
+  }));
 
   const colorMap: Record<string, string> = {
     garden: "hsl(134 50% 50%)",
@@ -865,10 +873,9 @@ function DonutChart({
           stroke="hsl(0 0% 100% / 0.05)"
           strokeWidth={strokeWidth}
         />
-        {allocations.map((a, i) => {
+        {arcs.map((a, i) => {
           const dash = (a.pct / 100) * circumference;
-          const offset = (cumulative / 100) * circumference;
-          cumulative += a.pct;
+          const offset = (a.offsetBefore / 100) * circumference;
           return (
             <motion.circle
               key={a.name}
@@ -940,7 +947,7 @@ function QubicIntegration() {
               </p>
             </div>
             <h2 className="mt-3 text-balance font-display text-4xl font-medium leading-[1.1] tracking-tight md:text-5xl">
-              Aigarth runs on the world's most performant decentralized compute.
+              Aigarth runs on the world&#39;s most performant decentralized compute.
             </h2>
             <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
               Qubic provides the underlying computation network. Aigarth Cloud
@@ -1304,7 +1311,7 @@ function Roadmap() {
             Three phases. One destination.
           </h2>
           <p className="mt-5 text-pretty text-lg leading-relaxed text-muted-foreground">
-            A long-term plan for building the world's first decentralized AI
+            A long-term plan for building the world&#39;s first decentralized AI
             cloud. Each phase builds on the previous.
           </p>
         </div>

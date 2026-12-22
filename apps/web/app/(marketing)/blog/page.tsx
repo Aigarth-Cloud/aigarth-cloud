@@ -3,6 +3,7 @@ import { ArrowRight, Clock } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@aigarth/ui";
 import { Badge } from "@aigarth/ui";
+import { NewsletterForm } from "@/components/marketing/newsletter-form";
 
 export const metadata = {
   title: "Blog",
@@ -208,6 +209,21 @@ export default function BlogPage() {
           ))}
         </div>
       </Section>
+      <section className="border-b border-t border-border py-20 md:py-28">
+        <div className="container-wide">
+        <div className="mx-auto max-w-xl text-center">
+          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            Get the weekly note
+          </h2>
+          <p className="mt-3 text-sm text-muted-foreground">
+            New ANNs, product updates, and the build-in-public thread. One email a week.
+          </p>
+          <div className="mx-auto mt-6 max-w-md">
+            <NewsletterForm source="blog-index" />
+          </div>
+        </div>
+        </div>
+      </section>
     </>
   );
 }
