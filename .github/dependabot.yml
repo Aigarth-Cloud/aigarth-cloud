@@ -10,6 +10,22 @@ updates:
       day: "monday"
       time: "06:00"
     open-pull-requests-limit: 5
+    ignore:
+      # eslint 10 cannot be installed here. eslint-config-next@16.5.3 needs
+      # eslint-plugin-react@^7.37.0 and eslint-plugin-jsx-a11y@^6.10.0, and
+      # both peer ranges stop at eslint 9. Until upstream widens them, this
+      # bump only ever produces a broken install.
+      - dependency-name: "eslint"
+        versions: [">=10"]
+      # tailwindcss 4 is a rewrite of the config and the utility layer, not
+      # a version bump. It carries no advisory, so it is a planned migration
+      # with its own pull request, not something to merge blind on a Monday.
+      - dependency-name: "tailwindcss"
+        versions: [">=4"]
+      # recharts 3 changes the chart API and needs the lockfile regenerated
+      # alongside it, which dependabot cannot do for us.
+      - dependency-name: "recharts"
+        versions: [">=3"]
     groups:
       pnpm-workspace-protocol:
         patterns:
